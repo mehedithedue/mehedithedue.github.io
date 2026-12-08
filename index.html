@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mehedi Hasan — Backend &amp; Applied AI Engineer · Laravel, Node.js · Toronto</title>
+  <meta name="description" content="Mehedi Hasan is a Toronto-based backend and full-stack software engineer with 8 years of experience (Laravel, Node.js/TypeScript, Python, AWS). He builds production LLM applications that answer questions from live business data under read-only guardrails.">
+  <link rel="canonical" href="https://mehedithedue.github.io/">
+  <meta name="theme-color" content="#14191D">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mehedi Hasan">
+  <meta property="og:title" content="Mehedi Hasan — Backend &amp; Applied AI Engineer">
+  <meta property="og:description" content="Production backends, and AI that reads live business data without being able to change it. Toronto · open to remote and hybrid.">
+  <meta property="og:url" content="https://mehedithedue.github.io/">
+  <meta property="og:image" content="https://mehedithedue.github.io/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mehedi Hasan, Software Engineer: Backend Systems, Full-Stack, Applied AI">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Mehedi Hasan",
+    "jobTitle": "Software Engineer, Backend and Applied AI",
+    "url": "https://mehedithedue.github.io/",
+    "email": "mailto:mehedi.thedue@gmail.com",
+    "address": { "@type": "PostalAddress", "addressLocality": "Toronto", "addressRegion": "ON", "addressCountry": "CA" },
+    "sameAs": ["https://github.com/mehedithedue", "https://www.linkedin.com/in/mehedi-hassan-sisir/"],
+    "knowsAbout": ["Backend engineering", "PHP", "Laravel", "Node.js", "TypeScript", "Python", "MySQL", "AWS", "LLM applications", "Text-to-SQL"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- 01 Navigation -->
+  <header class="nav" role="banner">
+    <div class="container nav__inner">
+      <a class="wordmark" href="#top" aria-label="Mehedi Hasan, home">
+        <span class="wordmark__mark" aria-hidden="true">MH</span>
+        <span class="wordmark__name">Mehedi Hasan</span>
+        <span class="wordmark__role">/ software engineer</span>
+      </a>
+      <nav aria-label="Primary">
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
+          <span class="nav__toggle-bars" aria-hidden="true"></span> Menu
+        </button>
+        <div class="nav__menu" id="nav-menu">
+          <ul class="nav__list">
+            <li><a class="nav__link" href="#projects">Projects</a></li>
+            <li><a class="nav__link" href="#engineering">Engineering</a></li>
+            <li><a class="nav__link" href="#experience">Experience</a></li>
+            <li><a class="nav__link" href="#capabilities">Capabilities</a></li>
+            <li><a class="nav__link" href="#about">About</a></li>
+            <li><a class="nav__link" href="#contact">Contact</a></li>
+            <li><a class="nav__link nav__link--cta" href="assets/Mehedi-Hasan-Resume.pdf">Résumé <span aria-hidden="true">↓</span></a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- 02 Hero -->
+    <section class="hero blueprint" id="top" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero__coords" aria-hidden="true">
+          <span class="label">Toronto, Canada · 43.65° N 79.38° W</span>
+          <span class="label">Portfolio · rev. Dec 2026</span>
+        </div>
+        <div class="grid">
+          <div class="hero__text">
+            <p class="hero__kicker label label--copper">Software Engineer · Backend · Full-Stack · Applied AI</p>
+            <h1 id="hero-title"><span class="hero__name">Mehedi Hasan</span><span class="visually-hidden">: </span><span class="hero__hook">Production backends, and AI that reads live business data <span class="quiet">without being able to change it.</span></span></h1>
+            <p class="hero__intro lead">8 years building APIs and services, at HostPapa, ArcelorMittal Dofasco, and in healthcare and government. Today I lead an LLM assistant that answers managers' questions from a production database through guarded, read-only SQL.</p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#projects">Selected work <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="btn" href="assets/Mehedi-Hasan-Resume.pdf">Résumé <span class="mono" aria-hidden="true">PDF</span></a>
+              <a class="link hero__contact" href="#contact">Contact</a>
+            </div>
+            <p class="hero__where label">Toronto, Canada · open to remote and hybrid</p>
+          </div>
+
+          <figure class="hero__figure">
+            <svg class="rp" viewBox="0 0 420 530" role="img" aria-labelledby="rp-title rp-desc">
+              <title id="rp-title">Request path of the featured analytics assistant</title>
+              <desc id="rp-desc">Seven steps from a question to an answer. Application code handles context, schema retrieval, validation and read-only execution; the language model only drafts SQL and explains the result.</desc>
+              <!-- left rail: step coordinates -->
+              <g aria-hidden="true">
+                <line class="tick" x1="14" y1="24" x2="14" y2="476" stroke-dasharray="1 5"/>
+                <text class="note" x="0" y="50">01</text><text class="note" x="0" y="118">02</text><text class="note" x="0" y="186">03</text>
+                <text class="note" x="0" y="254">04</text><text class="note note--copper" x="0" y="322">05</text><text class="note note--copper" x="0" y="390">06</text><text class="note" x="0" y="458">07</text>
+              </g>
+              <!-- wires -->
+              <g aria-hidden="true">
+                <path class="wire" d="M170 68 V92 M170 136 V160 M170 204 V228 M170 272 V296"/>
+                <path class="wire wire--hot" d="M170 340 V364"/>
+                <path class="wire" d="M170 408 V432"/>
+                <path class="wire" d="M164 86 L170 92 L176 86 M164 154 L170 160 L176 154 M164 222 L170 228 L176 222 M164 290 L170 296 L176 290 M164 426 L170 432 L176 426"/>
+                <path class="wire wire--hot" d="M164 358 L170 364 L176 358"/>
+              </g>
+              <!-- nodes -->
+              <g class="node" style="--i:0" aria-hidden="true"><rect x="40" y="24" width="260" height="44"/><text class="t" x="56" y="51">Question</text><text class="k" x="288" y="50" text-anchor="end">INPUT</text></g>
+              <g class="node" style="--i:1" aria-hidden="true"><rect x="40" y="92" width="260" height="44"/><text class="t" x="56" y="119">Context + exact dates</text><text class="k" x="288" y="118" text-anchor="end">CODE</text></g>
+              <g class="node" style="--i:2" aria-hidden="true"><rect x="40" y="160" width="260" height="44"/><text class="t" x="56" y="187">Schema retrieval</text><text class="k" x="288" y="186" text-anchor="end">CODE</text></g>
+              <g class="node node--model" style="--i:3" aria-hidden="true"><rect x="40" y="228" width="260" height="44"/><text class="t" x="56" y="255">Draft SQL</text><text class="k" x="288" y="254" text-anchor="end">MODEL</text></g>
+              <g class="node rp-gate" style="--i:4" aria-hidden="true"><rect x="40" y="296" width="260" height="44" style="stroke:#C17A53"/><text class="t" x="56" y="323">Validate</text><text class="k" x="288" y="322" text-anchor="end" style="fill:#C17A53">GATE</text></g>
+              <g class="node rp-gate" style="--i:5" aria-hidden="true"><rect x="40" y="364" width="260" height="44" style="stroke:#C17A53"/><text class="t" x="56" y="391">Execute, read-only</text><text class="k" x="288" y="390" text-anchor="end" style="fill:#C17A53">SELECT</text></g>
+              <g class="node node--model" style="--i:6" aria-hidden="true"><rect x="40" y="432" width="260" height="44"/><text class="t" x="56" y="459">Explain result</text><text class="k" x="288" y="458" text-anchor="end">MODEL</text></g>
+              <!-- trust-boundary bracket -->
+              <g aria-hidden="true">
+                <path class="wire wire--hot" d="M314 296 H322 V408 H314"/>
+                <text class="note note--copper" x="330" y="340">no write</text>
+                <text class="note note--copper" x="330" y="354">path to</text>
+                <text class="note note--copper" x="330" y="368">the data</text>
+                <path class="wire" d="M314 228 H322 V272 H314" stroke-dasharray="2 3"/>
+                <text class="note" x="330" y="248">text in,</text>
+                <text class="note" x="330" y="262">text out</text>
+              </g>
+              <text class="note" x="0" y="515" aria-hidden="true">— dashed: language model · solid: application code</text>
+            </svg>
+            <figcaption class="figcap"><b>Fig. 0</b> The request path of the featured project. The model writes and explains; code decides and executes.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Professional snapshot -->
+    <section class="section" aria-labelledby="snapshot-title">
+      <div class="container">
+        <div class="section-head grid">
+          <div class="section-head__rule"><span class="section-head__no">01</span><span class="label">Snapshot</span></div>
+          <h2 class="section-head__title" id="snapshot-title">Backend first, full-stack when the product needs it, AI where it earns its place.</h2>
+        </div>
+        <ul class="snapshot reveal">
+          <li class="snapshot__item">
+            <span class="label">Experience</span>
+            <span class="snapshot__value">8 years</span>
+            <p class="snapshot__desc">Backend and full-stack work across web hosting, steel manufacturing, healthcare and government.</p>
+          </li>
+          <li class="snapshot__item">
+            <span class="label">Backend</span>
+            <span class="snapshot__value">APIs &amp; services</span>
+            <p class="snapshot__desc">Laravel, Node.js/TypeScript, FastAPI, Spring Boot. Queues, integrations, provisioning logic.</p>
+          </li>
+          <li class="snapshot__item">
+            <span class="label">Data</span>
+            <span class="snapshot__value">SQL that scales</span>
+            <p class="snapshot__desc">MySQL, PostgreSQL, Oracle. Query tuning, indexing and caching under real national-scale load.</p>
+          </li>
+          <li class="snapshot__item">
+            <span class="label">Applied AI</span>
+            <span class="snapshot__value">LLMs in production</span>
+            <p class="snapshot__desc">Text-to-SQL, schema retrieval, guardrails, prompt caching, token and cost tracking.</p>
+          </li>
+        </ul>
+        <div class="domains reveal">
+          <span class="label">Domains shipped in</span>
+          <p class="c-ivory domains__list">Web hosting &amp; domains · Steel manufacturing · Healthcare e-commerce · Government land registration · Online auctions · Email deliverability · ISP billing</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Selected engineering projects -->
+    <section class="section section--alt" id="projects" aria-labelledby="projects-title">
+      <div class="container">
+        <div class="section-head grid">
+          <div class="section-head__rule"><span class="section-head__no">02</span><span class="label">Selected work</span></div>
+          <h2 class="section-head__title" id="projects-title">Projects, told by the problem, the decisions and what changed.</h2>
+          <p class="section-head__intro">One featured system in depth, then a few others that show different parts of how I work. Client work is anonymised where it has to be; numbers are the ones I measured or can explain.</p>
+        </div>
+
+        <!-- Featured -->
+        <article class="feature reveal" aria-labelledby="p01-title">
+          <div class="feature__top">
+            <div class="feature__head">
+              <span class="label label--copper">P.01 · Featured · Applied AI</span>
+              <h3 id="p01-title">Enterprise Operations Analytics Assistant</h3>
+              <p class="lead">Managers ask business questions in plain English and get answers from a production MySQL database of 50+ tables, without writing SQL, waiting for a report, or giving a language model any way to change the data.</p>
+            </div>
+            <aside class="feature__rail" aria-label="Project metadata">
+              <dl class="meta">
+                <dt>Role</dt><dd>Lead developer (contract)</dd>
+                <dt>When</dt><dd>Sep 2026 – present</dd>
+                <dt>Stack</dt><dd>Laravel API · Next.js / TypeScript client · Claude &amp; Gemini · MySQL · AWS EC2, RDS</dd>
+                <dt>Status</dt><dd>In production use</dd>
+              </dl>
+            </aside>
+          </div>
+
+          <ol class="flow" aria-label="Request path, in order">
+            <li style="--i:0" data-kind="code"><span class="flow__t">Question</span><span class="flow__k">input</span></li>
+            <li style="--i:1" data-kind="code"><span class="flow__t">Context &amp; exact dates</span><span class="flow__k">code</span></li>
+            <li style="--i:2" data-kind="code"><span class="flow__t">Schema retrieval</span><span class="flow__k">code</span></li>
+            <li style="--i:3" data-kind="model"><span class="flow__t">SQL draft</span><span class="flow__k">model</span></li>
+            <li style="--i:4" data-kind="code" class="is-gate"><span class="flow__t">Validation</span><span class="flow__k">gate</span></li>
+            <li style="--i:5" data-kind="code" class="is-gate"><span class="flow__t">Read-only execution</span><span class="flow__k">select-only</span></li>
+            <li style="--i:6" data-kind="model"><span class="flow__t">Explanation</span><span class="flow__k">model</span></li>
+          </ol>
+          <div class="flow-legend" aria-hidden="true">
+            <span class="label">◇ language model</span><span class="label">■ application code</span><span class="label label--copper">■ trust boundary</span>
+          </div>
+
+          <div class="feature__body">
+            <div class="feature__problem">
+              <h4>The problem</h4>
+              <p>Every operational question went through someone who could write SQL. Answers were slow, and the obvious shortcut of letting a model write and run queries puts live business data one bad prompt away from damage, leakage or a confident wrong number.</p>
+              <ul class="figures" aria-label="Measured results">
+                <li><span class="figures__n">0</span><span class="figures__d">ways for the AI to change business data: writes are refused by the database itself</span></li>
+                <li><span class="figures__n">−43<span class="u">%</span></span><span class="figures__d">smaller schema prompt per question, after measuring ~16K input tokens first</span></li>
+                <li><span class="figures__n">1<span class="u">:1</span></span><span class="figures__d">every analytical answer stored with its SQL, period, tokens and cost</span></li>
+              </ul>
+            </div>
+            <div class="feature__decisions">
+              <h4>Engineering decisions</h4>
+              <ul class="ticks">
+                <li><strong>Enforce safety in the database, not the prompt.</strong> The model only proposes SQL; the application checks it (text checks, then a SQL parser) and runs it on a SELECT-only account with a row cap and a query timeout.</li>
+                <li><strong>Send only the schema a question needs.</strong> Retrieval picks the relevant tables and rules; read-only knowledge tools fetch more on demand. No tool can run SQL.</li>
+                <li><strong>Keep deterministic work out of the model.</strong> Relative dates ("last month") are resolved in code, in the business time zone.</li>
+                <li><strong>Make every answer auditable.</strong> Each answer is stored with its SQL, period, tables and row count, and its tokens and cost.</li>
+                <li><strong>Don't call a model when you don't need one.</strong> Greetings and empty results are answered without one.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="feature__foot">
+            <ul class="stack" aria-label="Technologies">
+              <li>Laravel</li><li>PHP 8.3</li><li>Next.js</li><li>TypeScript</li><li>Claude</li><li>Gemini</li><li>MySQL</li><li>AWS</li>
+            </ul>
+            <a class="btn btn--primary" href="work/operations-analytics-assistant.html">Read the case study <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <div class="work-list">
+          <!-- P.02 -->
+          <article class="work reveal" aria-labelledby="p02-title">
+            <span class="work__index">P.02</span>
+            <div class="work__head">
+              <span class="label">Product · Full-stack · 2026</span>
+              <h3 id="p02-title">Property Explorer</h3>
+              <p>An interactive building viewer for off-plan apartments. Buyers zoom into a photoreal render of the building, pick a floor, see which units are available, reserved or sold, and step inside with a 360° tour. No floor-plan PDFs to read.</p>
+              <ul class="stack mt-5" aria-label="Technologies">
+                <li>Next.js</li><li>React</li><li>TypeScript</li><li>Zustand</li><li>OpenSeadragon</li><li>Photo Sphere Viewer</li><li>AWS S3</li>
+              </ul>
+            </div>
+            <div class="work__body">
+              <dl class="meta">
+                <dt>Role</dt><dd>Designer &amp; developer</dd>
+              </dl>
+              <h4 class="mt-6">Decisions</h4>
+              <ul class="ticks">
+                <li>Very large renders are cut into image tiles by a <strong>tile-generation pipeline to S3</strong>, so deep zoom stays fast on phones.</li>
+                <li>Floors and units are <strong>clickable overlays</strong> on the zoomable image, driven by live availability.</li>
+                <li>An admin CMS with a <strong>visual polygon editor</strong> lets non-developers map floors and units without code.</li>
+                <li>Installable as a <strong>PWA</strong>. I owned the architecture and every merge; AI coding agents did implementation work from my written guide and backlog, and I reviewed each change.</li>
+              </ul>
+              <div class="work__links">
+                <a class="link" href="https://property-explorer-ruby.vercel.app" rel="noopener">Live demo ↗</a>
+                <span class="label">Source: private repository</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- P.03 -->
+          <article class="work work--wide reveal" aria-labelledby="p03-title">
+            <span class="work__index">P.03</span>
+            <div class="work__head work__head--wide">
+              <span class="label">Open source · Python · Chrome extension · 2026</span>
+              <h3 id="p03-title">Read Me, Kokoro</h3>
+              <p>A free, private read-aloud extension for Chrome. It reads long AI answers and web pages with natural voices, and the speech is generated on your own computer. Nothing is uploaded, and it works offline.</p>
+              <div class="work__links"><a class="link" href="https://github.com/mehedithedue/read-me-kokoro" rel="noopener">Source on GitHub ↗</a><span class="label">Open source · MIT licence</span></div>
+            </div>
+            <div class="work__aside">
+              <h4>The design problem</h4>
+              <p>No single engine can be fastest, smallest <em>and</em> install-free. So there are three engines behind <strong>one API</strong>, and the extension never needs to know which one answers.</p>
+            </div>
+            <div class="work__body">
+              <div class="table-wrap">
+                <table class="data-table data-table--compact">
+                  <caption class="label">Measured on a Ryzen 5 3600 · GTX 1060 6 GB · from the project's benchmark notes</caption>
+                  <thead>
+                    <tr><th scope="col">Engine</th><th scope="col" class="opt">For</th><th scope="col">First audio</th><th scope="col">Speed</th><th scope="col" class="opt">Runs on</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">GPU</th><td class="opt">NVIDIA owners</td><td class="num">0.41 s</td><td class="num">14×</td><td class="opt">ONNX Runtime, CUDA</td></tr>
+                    <tr><th scope="row">Lite</th><td class="opt">Most computers</td><td class="num">~1 s</td><td class="num">4–5×</td><td class="opt">ONNX Runtime, CPU</td></tr>
+                    <tr><th scope="row">In browser</th><td class="opt">Locked-down PCs</td><td class="num">~4–7 s</td><td class="num">1.4–5×</td><td class="opt">WebGPU / WASM</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <ul class="ticks mt-6">
+                <li>The extension splits text into sentences, requests one at a time and plays them gaplessly while highlighting the current sentence.</li>
+                <li>The local server listens on <code>127.0.0.1</code> only. Any wider access needs an API key. Models are checksum-verified on install.</li>
+                <li>Extension and server test suites run without the voice model. Keyboard and screen-reader accessible player.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- P.04 -->
+          <article class="work reveal" aria-labelledby="p04-title">
+            <span class="work__index">P.04</span>
+            <div class="work__head">
+              <span class="label">Government · Backend performance · 2018–2020</span>
+              <h3 id="p04-title">National land-registration system</h3>
+              <p>Bangladesh's national land-registration platform, <a class="link" href="https://land.gov.bd/" rel="noopener">land.gov.bd</a>, built to replace paper processes. When it opened across the whole country, heavy queries failed and the system stalled.</p>
+              <ul class="stack mt-5" aria-label="Technologies"><li>Laravel</li><li>Vue.js</li><li>MySQL</li></ul>
+            </div>
+            <div class="work__body">
+              <dl class="meta">
+                <dt>Role</dt><dd>Software developer, Business Automation Ltd (team project)</dd>
+                <dt>Result</dt><dd>About 30% faster under nationwide load</dd>
+              </dl>
+              <h4 class="mt-6">What we changed</h4>
+              <ul class="ticks">
+                <li>Found and removed <strong>N+1 query patterns</strong> on the busiest pages.</li>
+                <li>Added <strong>indexes</strong> for the real access paths, then <strong>query caching</strong> for repeated reads.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <div class="also reveal">
+          <div class="also__label"><span class="label">Also on GitHub</span></div>
+          <ul class="also__list">
+            <li><a class="link" href="https://github.com/mehedithedue/md-notes-server" rel="noopener">md-notes-server</a><span>Python tooling that serves a folder of Markdown notes on the LAN with live reload, full-text search and a static build for S3.</span></li>
+            <li><a class="link" href="https://github.com/mehedithedue" rel="noopener">github.com/mehedithedue</a><span>All public repositories, including smaller experiments.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 Engineering thinking -->
+    <section class="section" id="engineering" aria-labelledby="engineering-title">
+      <div class="container">
+        <div class="section-head grid">
+          <div class="section-head__rule"><span class="section-head__no">03</span><span class="label">Engineering practice</span></div>
+          <h2 class="section-head__title" id="engineering-title">How I approach the work.</h2>
+          <p class="section-head__intro">Practices, not slogans. Each one comes with the place I've actually done it.</p>
+        </div>
+
+        <ol class="principles">
+          <li class="principle reveal">
+            <span class="principle__no">3.1</span>
+            <h3 class="principle__title">Measure before optimising.</h3>
+            <p class="principle__text">I trace where time, tokens or money actually go before changing anything, then rank fixes by impact. It keeps work on the bottleneck and gives every change a before and after.</p>
+            <p class="principle__evidence"><span class="label">Evidence</span>Traced ~16K input tokens per question before cutting the schema prompt 43%. Found the N+1 queries stalling a national system before adding indexes and caching.</p>
+          </li>
+          <li class="principle reveal">
+            <span class="principle__no">3.2</span>
+            <h3 class="principle__title">Constrain capability, not just behaviour.</h3>
+            <p class="principle__text">A prompt that says "never delete" is a request. A database account without DELETE is a guarantee. I put safety where it can't be talked around: permissions, validation, limits.</p>
+            <p class="principle__evidence"><span class="label">Evidence</span>Analytics assistant: SELECT-only account with column-level grants, a query timeout and a row cap, behind text checks and a SQL parser.</p>
+          </li>
+          <li class="principle reveal">
+            <span class="principle__no">3.3</span>
+            <h3 class="principle__title">Find the root cause and write it down.</h3>
+            <p class="principle__text">A fix without an explanation comes back. I follow the failure to the exact code path, write a short report the business can read, and ship the fix with it.</p>
+            <p class="principle__evidence"><span class="label">Evidence</span>HostPapa: paid PayPal orders marked as failed, traced to a front-end path that skipped re-submitting the order after a payment-method switch.</p>
+          </li>
+          <li class="principle reveal">
+            <span class="principle__no">3.4</span>
+            <h3 class="principle__title">Automate the step people keep doing by hand.</h3>
+            <p class="principle__text">Manual steps are where support tickets and wrong bills come from. Turning them into scheduled, validated jobs is often the highest-value backend work there is.</p>
+            <p class="principle__evidence"><span class="label">Evidence</span>SSL installation for hosting accounts through DigiCert and GlobalSign. ISP billing rebuilt as per-client scheduled queue jobs, after which complaints about wrong bills stopped.</p>
+          </li>
+          <li class="principle reveal">
+            <span class="principle__no">3.5</span>
+            <h3 class="principle__title">Test what you own; fake what you don't.</h3>
+            <p class="principle__text">Tests that call a live model or third-party API are slow, flaky and expensive. I isolate those boundaries so the suite proves my logic, and evaluate the model separately and on purpose.</p>
+            <p class="principle__evidence"><span class="label">Evidence</span>AI service tests run against a mocked provider. Read Me, Kokoro's suites run without the voice model.</p>
+          </li>
+        </ol>
+
+        <div class="grid mt-8 reveal">
+          <blockquote class="pull pull--offset">
+            The interesting part of an AI feature is rarely the model call. It's everything around it: what the model is allowed to see, what it is allowed to do, and how you know the answer is right.
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 Experience -->
+    <section class="section section--alt" id="experience" aria-labelledby="experience-title">
+      <div class="container">
+        <div class="section-head grid">
+          <div class="section-head__rule"><span class="section-head__no">04</span><span class="label">Experience</span></div>
+          <h2 class="section-head__title" id="experience-title">Eight years of production backends, <span class="quiet">now with AI on live data.</span></h2>
+        </div>
+
+        <ol class="timeline">
+          <li class="role is-current reveal">
+            <div class="role__when">
+              <span class="role__dates">Sep 2026 — Present</span>
+              <span class="role__place label">Dubai, UAE · Remote</span>
+            </div>
+            <div class="role__main">
+              <h3 class="role__title">Software Engineer, AI Agents <span class="label">Contract</span></h3>
+              <span class="role__org">Online vehicle-auction company <span class="role__note">· named on my résumé</span></span>
+              <p class="role__summary">Lead developer of the AI analytics assistant featured above. Managers ask business questions in plain English and get answers from a 50+ table MySQL database.</p>
+              <ul class="ticks">
+                <li>Designed and built the system end to end: Laravel API, schema retrieval, tool calling, guarded Text-to-SQL, audit.</li>
+                <li>Cut the schema prompt 43% after measuring ~16K input tokens per question. Added prompt caching and per-answer cost tracking.</li>
+                <li>Deployed on AWS EC2 and RDS, with tests that run against a mocked model provider.</li>
+              </ul>
+              <ul class="stack" aria-label="Technologies"><li>Laravel</li><li>Next.js</li><li>Claude</li><li>Gemini</li><li>MySQL</li><li>AWS</li></ul>
+              <p class="role__more"><a class="link" href="work/operations-analytics-assistant.html">Case study →</a></p>
+            </div>
+          </li>
+
+          <li class="role reveal">
+            <div class="role__when">
+              <span class="role__dates">Jan 2023 — Sep 2026</span>
+              <span class="role__place label">Ontario · Remote</span>
+            </div>
+            <div class="role__main">
+              <h3 class="role__title">Full Stack Software Engineer</h3>
+              <span class="role__org"><strong>HostPapa</strong> · web hosting and domains</span>
+              <p class="role__summary">Built and maintained the customer purchase journey and the services behind it, turning requirements from product and operations teams into shipped features.</p>
+              <ul class="ticks">
+                <li>TypeScript and Node.js services for high-volume asynchronous task processing, monitored with Datadog.</li>
+                <li>Automated hosting-service provisioning and its business logic. For example, SSL installation for customer accounts that validates the domain and issues the certificate through DigiCert and GlobalSign, removing a manual support step.</li>
+                <li>TypeScript APIs for third-party integrations, and an internal reporting API in Python with FastAPI.</li>
+                <li>AWS infrastructure with Terraform and Python, and microservices on AWS Lambda.</li>
+                <li>Core PHP platform, Angular checkout and Cloudflare Workers: 900+ commits across seven repositories.</li>
+                <li>Root-caused paid PayPal orders marked as failed and shipped the fix. Delivered checkout compliance across markets (ICANN fee display with tax totals, OneTrust consent).</li>
+              </ul>
+              <ul class="stack" aria-label="Technologies"><li>TypeScript</li><li>Node.js</li><li>Python</li><li>PHP</li><li>Angular</li><li>Cloudflare Workers</li><li>AWS Lambda</li><li>Terraform</li><li>Datadog</li></ul>
+            </div>
+          </li>
+
+          <li class="role reveal">
+            <div class="role__when">
+              <span class="role__dates">Jan 2022 — Sep 2022</span>
+              <span class="role__place label">Hamilton, Ontario</span>
+            </div>
+            <div class="role__main">
+              <h3 class="role__title">Full Stack Developer</h3>
+              <span class="role__org"><strong>ArcelorMittal Dofasco</strong> · steel manufacturing</span>
+              <ul class="ticks">
+                <li>Helped the team replace a legacy COBOL plant system with a cloud-based Java Spring Boot and Angular platform, contributing to a 30% reduction in operational downtime.</li>
+                <li>Built production-plant features and sensor integrations with Hibernate on Oracle, including PL/SQL procedure changes.</li>
+                <li>Moved releases to new Azure DevOps CI/CD pipelines with SonarQube gates, shortening release cycles by about 15%.</li>
+              </ul>
+              <ul class="stack" aria-label="Technologies"><li>Java</li><li>Spring Boot</li><li>Angular</li><li>Oracle</li><li>Hibernate</li><li>Azure DevOps</li><li>SonarQube</li></ul>
+            </div>
+          </li>
+
+          <li class="role reveal">
+            <div class="role__when">
+              <span class="role__dates">Jul 2021 — Jan 2022</span>
+              <span class="role__place label">Remote</span>
+            </div>
+            <div class="role__main">
+              <h3 class="role__title">Full Stack Developer</h3>
+              <span class="role__org"><strong>Tradvo</strong> · B2B healthcare e-commerce</span>
+              <ul class="ticks">
+                <li>Built the platform with Node.js, TypeScript, React, GraphQL and MongoDB.</li>
+                <li>Replaced a hard, manual business onboarding with a guided, rule-based chatbot that collected each business's details and built its account. About 20% more businesses onboarded.</li>
+                <li>Split the platform into Docker microservices with event-driven messaging, Redis caching and Socket.io notifications. Python data pipelines (Scrapy, Selenium) supplied training data for AI models.</li>
+              </ul>
+              <ul class="stack" aria-label="Technologies"><li>Node.js</li><li>TypeScript</li><li>React</li><li>GraphQL</li><li>MongoDB</li><li>Redis</li><li>Docker</li></ul>
+            </div>
+          </li>
+
+          <li class="role reveal">
+            <div class="role__when">
+              <span class="role__dates">Mar 2021 — Jul 2021</span>
+              <span class="role__place label">Toronto · Part-time</span>
+            </div>
+            <div class="role__main">
+              <h3 class="role__title">Software Developer</h3>
+              <span class="role__org"><strong>Inbox Monster</strong> · email deliverability</span>
+              <ul class="ticks">
+                <li>Python and Selenium browser-automation services. AWS SQS and SES queue workers in a Laravel application, with PHPUnit tests.</li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="role reveal">
+            <div class="role__when">
+              <span class="role__dates">Mar 2016 — Mar 2021</span>
+              <span class="role__place label">Bangladesh</span>
+            </div>
+            <div class="role__main">
+              <h3 class="role__title">Earlier roles</h3>
+              <span class="role__org">Software products, government and telecom</span>
+              <div class="earlier">
+                <div class="earlier__item">
+                  <h4>Full Stack Developer · WPDeveloper</h4>
+                  <span class="label">Jun 2020 — Mar 2021</span>
+                  <p>Rebuilt <a class="link" href="https://templately.com" rel="noopener">templately.com</a> (80,000+ users) from a Laravel app into a fast React front end, contributing to about 40% business growth. Added CI/CD and automated tests, cutting manual release work by 25%. Also worked on easy.jobs.</p>
+                </div>
+                <div class="earlier__item">
+                  <h4>Software Developer · Business Automation Ltd</h4>
+                  <span class="label">Jul 2018 — May 2020</span>
+                  <p>Built and scaled the national land-registration system land.gov.bd (Laravel, Vue.js, MySQL). About 30% faster for the nationwide rollout. See P.04.</p>
+                </div>
+                <div class="earlier__item">
+                  <h4>Web Developer · Bangladesh Software Development</h4>
+                  <span class="label">Mar 2016 — Jul 2018</span>
+                  <p>Rebuilt ISP billing as scheduled queue jobs for each client's own billing cycle. Manual billing ended and complaints about wrong bills stopped. Also built router-management and MikroTik configuration software.</p>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 07 Technical capabilities -->
+    <section class="section" id="capabilities" aria-labelledby="caps-title">
+      <div class="container">
+        <div class="section-head grid">
+          <div class="section-head__rule"><span class="section-head__no">05</span><span class="label">Capabilities</span></div>
+          <h2 class="section-head__title" id="caps-title">Grouped by discipline, labelled by where I used it.</h2>
+          <p class="section-head__intro">No logo wall. If a tool is listed, I've shipped with it.</p>
+        </div>
+        <div class="caps reveal">
+          <section class="cap" aria-labelledby="cap-backend">
+            <span class="label label--copper">5.1</span>
+            <h3 id="cap-backend">Backend</h3>
+            <ul>
+              <li>PHP · Laravel <span>current</span></li>
+              <li>Node.js · TypeScript <span>2020–26</span></li>
+              <li>Python · FastAPI <span>HostPapa</span></li>
+              <li>Java · Spring Boot <span>Dofasco</span></li>
+              <li>REST · GraphQL · queues <span>throughout</span></li>
+            </ul>
+          </section>
+          <section class="cap" aria-labelledby="cap-ai">
+            <span class="label label--copper">5.2</span>
+            <h3 id="cap-ai">Applied AI</h3>
+            <ul>
+              <li>LLM APIs: Claude, Gemini <span>current</span></li>
+              <li>Text-to-SQL · schema retrieval <span>current</span></li>
+              <li>Tool calling · guardrails <span>current</span></li>
+              <li>Prompt caching · cost tracking <span>current</span></li>
+              <li>Azure OpenAI · MCP · LangGraph <span>worked with</span></li>
+            </ul>
+          </section>
+          <section class="cap" aria-labelledby="cap-data">
+            <span class="label label--copper">5.3</span>
+            <h3 id="cap-data">Data</h3>
+            <ul>
+              <li>MySQL <span>current</span></li>
+              <li>PostgreSQL · pgvector <span>worked with</span></li>
+              <li>Oracle · PL/SQL <span>Dofasco</span></li>
+              <li>MongoDB · Redis <span>Tradvo</span></li>
+              <li>Indexing · query tuning <span>throughout</span></li>
+            </ul>
+          </section>
+          <section class="cap" aria-labelledby="cap-infra">
+            <span class="label label--copper">5.4</span>
+            <h3 id="cap-infra">Cloud &amp; infrastructure</h3>
+            <ul>
+              <li>AWS: EC2, RDS, Lambda, S3 <span>current</span></li>
+              <li>AWS SQS · SES <span>Inbox Monster</span></li>
+              <li>Terraform <span>HostPapa</span></li>
+              <li>Docker · CI/CD · Linux <span>throughout</span></li>
+              <li>Cloudflare Workers · Azure DevOps <span>worked with</span></li>
+            </ul>
+          </section>
+          <section class="cap" aria-labelledby="cap-front">
+            <span class="label label--copper">5.5</span>
+            <h3 id="cap-front">Frontend</h3>
+            <ul>
+              <li>React · Next.js <span>current</span></li>
+              <li>Angular <span>HostPapa</span></li>
+              <li>Vue.js <span>land.gov.bd</span></li>
+              <li>PWA · Tailwind CSS <span>worked with</span></li>
+            </ul>
+          </section>
+          <section class="cap" aria-labelledby="cap-quality">
+            <span class="label label--copper">5.6</span>
+            <h3 id="cap-quality">Quality &amp; observability</h3>
+            <ul>
+              <li>PHPUnit · Jest · Vitest <span>throughout</span></li>
+              <li>Playwright · Selenium <span>worked with</span></li>
+              <li>Datadog <span>HostPapa</span></li>
+              <li>SonarQube <span>Dofasco</span></li>
+              <li>Token &amp; cost audit per request <span>current</span></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 About -->
+    <section class="section section--alt" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <div class="section-head grid">
+          <div class="section-head__rule"><span class="section-head__no">06</span><span class="label">About</span></div>
+          <h2 class="section-head__title" id="about-title">An engineer who likes knowing why it works.</h2>
+        </div>
+        <div class="grid">
+          <div class="about__story prose reveal">
+            <p class="about__lede">What I'm looking for: backend or full-stack roles where AI features have to be correct, safe and affordable, not just impressive in a demo.</p>
+            <p>I started out writing ISP billing and router-management software in Bangladesh, then a national land-registration system, where I learned what real load does to a database. I've moved toward systems with more moving parts since.</p>
+            <p>After a post-graduate diploma in software development at Mohawk College, I worked in Canada on a steel plant's move off a legacy COBOL system, then spent almost four years at HostPapa on the purchase journey and the services behind it: provisioning, integrations, infrastructure and checkout compliance.</p>
+            <p>Today most of my attention is on applied AI, treated as an engineering problem. Which data a model may see, what it may do, how much each answer costs and how we know it was right. I use AI coding agents every day too, with written rules and human review on every change.</p>
+          </div>
+          <div class="about__facts reveal">
+            <section aria-labelledby="edu-title">
+              <h3 id="edu-title">Education</h3>
+              <ul class="facts-list">
+                <li><strong>Post-Graduate Diploma, CST — Software Development</strong><span>Mohawk College, Hamilton, ON · 2021–2022</span></li>
+                <li><strong>B.Sc. in Engineering</strong><span>Ahsanullah University of Science and Technology, Bangladesh</span></li>
+              </ul>
+            </section>
+            <section aria-labelledby="cert-title">
+              <h3 id="cert-title">Certification &amp; training</h3>
+              <ul class="facts-list">
+                <li><strong>Zend Certified Engineer</strong><span>PHP · 2021 · ID ZEND032671</span></li>
+                <li><strong>Specialist Training Programme in AI</strong><span>National University of Singapore · 2020 (training programme)</span></li>
+              </ul>
+            </section>
+            <section aria-labelledby="vol-title">
+              <h3 id="vol-title">Volunteer</h3>
+              <ul class="facts-list">
+                <li><strong>Backend Developer, The Climate App</strong><span>Volunteer · Java, Spring Boot, Gradle, Spock · from Aug 2024</span></li>
+                <li><strong>Software Developer, Defend Our Children</strong><span>Volunteer · Jan–Jul 2024</span></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 Contact -->
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="container grid">
+        <div class="contact__title reveal">
+          <div class="section-head__rule"><span class="section-head__no">07</span><span class="label">Contact</span></div>
+          <h2 id="contact-title">Hiring for backend, full-stack or applied AI work? Let's talk.</h2>
+          <a class="contact__mail" href="mailto:mehedi.thedue@gmail.com">mehedi.thedue@gmail.com</a>
+        </div>
+        <ul class="contact__links reveal">
+          <li><a href="https://www.linkedin.com/in/mehedi-hassan-sisir/" rel="noopener"><span class="label">LinkedIn ↗</span><span class="contact__val">in/mehedi-hassan-sisir</span></a></li>
+          <li><a href="https://github.com/mehedithedue" rel="noopener"><span class="label">GitHub ↗</span><span class="contact__val">mehedithedue</span></a></li>
+          <li><a href="assets/Mehedi-Hasan-Resume.pdf" download="Mehedi-Hasan-Resume.pdf"><span class="label">Résumé ↓</span><span class="contact__val">Download PDF · 2 pages</span></a></li>
+          <li><div class="static"><span class="label">Based in</span><span class="contact__val">Toronto, Canada · open to remote and hybrid</span></div></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="label">© 2026 Mehedi Hasan</span>
+      <span class="label">Open to backend, full-stack and applied AI roles · Hand-written HTML &amp; CSS</span>
+    </div>
+  </footer>
+</body>
+</html>

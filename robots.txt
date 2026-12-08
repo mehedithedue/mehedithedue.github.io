@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /work/_case-study-template.html
+
+Sitemap: https://mehedithedue.github.io/sitemap.xml

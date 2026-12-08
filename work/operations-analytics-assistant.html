@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: Enterprise Operations Analytics Assistant — Mehedi Hasan</title>
+  <meta name="description" content="An LLM-powered Text-to-SQL system on a production MySQL database: schema RAG, controlled tool calling, model SQL validated as untrusted input, read-only execution, prompt caching and per-answer audit. An anonymised case study by Mehedi Hasan.">
+  <link rel="canonical" href="https://mehedithedue.github.io/work/operations-analytics-assistant.html">
+  <meta name="theme-color" content="#14191D">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Mehedi Hasan">
+  <meta property="og:title" content="Case study: Enterprise Operations Analytics Assistant">
+  <meta property="og:description" content="Schema RAG, controlled tool calling and guarded Text-to-SQL on live business data.">
+  <meta property="og:url" content="https://mehedithedue.github.io/work/operations-analytics-assistant.html">
+  <meta property="og:image" content="https://mehedithedue.github.io/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nav" role="banner">
+    <div class="container nav__inner">
+      <a class="wordmark" href="../index.html" aria-label="Mehedi Hasan, home">
+        <span class="wordmark__mark" aria-hidden="true">MH</span>
+        <span class="wordmark__name">Mehedi Hasan</span>
+        <span class="wordmark__role">/ software engineer</span>
+      </a>
+      <nav aria-label="Primary">
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
+          <span class="nav__toggle-bars" aria-hidden="true"></span> Menu
+        </button>
+        <div class="nav__menu" id="nav-menu">
+          <ul class="nav__list">
+            <li><a class="nav__link" href="../index.html">Home</a></li>
+            <li><a class="nav__link" href="../index.html#projects" aria-current="page">Projects</a></li>
+            <li><a class="nav__link" href="../index.html#engineering">Engineering</a></li>
+            <li><a class="nav__link" href="../index.html#experience">Experience</a></li>
+            <li><a class="nav__link" href="../index.html#capabilities">Capabilities</a></li>
+            <li><a class="nav__link" href="../index.html#about">About</a></li>
+            <li><a class="nav__link" href="../index.html#contact">Contact</a></li>
+            <li><a class="nav__link nav__link--cta" href="../assets/Mehedi-Hasan-Resume.pdf">Résumé <span aria-hidden="true">↓</span></a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="cs-hero blueprint">
+      <div class="container grid">
+        <div class="cs-hero__crumb" style="grid-column:1/-1">
+          <a class="label" href="../index.html#projects">← Selected work</a>
+          <span class="label" aria-hidden="true">/</span>
+          <span class="label label--copper">Case study P.01 · Applied AI engineering</span>
+        </div>
+        <div class="cs-hero__title">
+          <h1>Enterprise Operations Analytics Assistant</h1>
+          <p class="lead">A Text-to-SQL system that answers plain-English questions from a live production database. It retrieves only the schema knowledge each question needs, lets the model request more through a controlled tool, treats the generated SQL as untrusted input, runs it under read-only permissions, and records what every answer was based on and what it cost.</p>
+        </div>
+        <section class="tldr tldr--caps" aria-label="Engineering capabilities">
+          <div><h2 class="label label--copper">Schema RAG</h2><p>Retrieves only the relevant tables, rules and synonyms from reviewed schema knowledge for each question.</p></div>
+          <div><h2 class="label label--copper">Controlled LLM tool calling</h2><p>The model can request more schema metadata through two read-only knowledge tools that the application runs. No tool runs SQL.</p></div>
+          <div><h2 class="label label--copper">Natural language → SQL</h2><p>Turns business questions into one proposed query, grounded in retrieved schema context and exact dates.</p></div>
+          <div><h2 class="label label--copper">Context engineering and memory</h2><p>Cached stable instructions, per-request context, and follow-ups that reuse the earlier period and tables.</p></div>
+          <div><h2 class="label label--copper">SQL security guardrails</h2><p>Model SQL is untrusted input: text checks, then a SQL parser, a row cap of 50 or fewer, a query timeout and column-level grants.</p></div>
+          <div><h2 class="label label--copper">Read-only database execution</h2><p>Queries run only through application code, on a separate SELECT-only database account.</p></div>
+          <div><h2 class="label label--copper">Prompt caching and token optimisation</h2><p>Measured about 16K input tokens per question, then cut the schema prompt by 43% through retrieval.</p></div>
+          <div><h2 class="label label--copper">AI observability and cost tracking</h2><p>Tokens (including cached), model invocations and cost are recorded with each analytical answer.</p></div>
+        </section>
+        <dl class="cs-meta">
+          <div><dt class="label">Role</dt><dd>Lead developer (contract). Designed and built the system end to end.</dd></div>
+          <div><dt class="label">Period</dt><dd>Sep 2026 – present</dd></div>
+          <div><dt class="label">Pattern</dt><dd>Text-to-SQL · schema RAG · tool calling</dd></div>
+          <div><dt class="label">Stack</dt><dd>Laravel · Next.js · Claude / Gemini · MySQL · AWS</dd></div>
+          <div><dt class="label">Disclosure</dt><dd>Anonymised. Schema, examples and code are synthetic.</dd></div>
+        </dl>
+        <div class="cs-hero__key">
+          <ul class="status-key" aria-label="Implementation status labels used on this page">
+            <li><span class="status status--impl">Implemented</span> running in the system today</li>
+            <li><span class="status status--planned">Planned</span> the next step, not built yet</li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="cs-layout">
+        <nav class="toc" aria-label="Case study sections">
+          <div class="toc__inner">
+            <span class="label">Contents</span>
+            <ol>
+              <li><a href="#summary"><span>01</span>Engineering summary</a></li>
+              <li><a href="#architecture"><span>02</span>Architecture</a></li>
+              <li><a href="#rag"><span>03</span>Schema RAG</a></li>
+              <li><a href="#tools"><span>04</span>LLM tool calling</a></li>
+              <li><a href="#text-to-sql"><span>05</span>Natural language → SQL</a></li>
+              <li><a href="#guardrails"><span>06</span>SQL guardrails</a></li>
+              <li><a href="#context"><span>07</span>Context engineering</a></li>
+              <li><a href="#performance"><span>08</span>Performance &amp; cost</a></li>
+              <li><a href="#reliability"><span>09</span>Reliability &amp; audit</a></li>
+              <li><a href="#testing"><span>10</span>Testing &amp; evaluation</a></li>
+              <li><a href="#decisions"><span>11</span>Decisions &amp; trade-offs</a></li>
+              <li><a href="#results"><span>12</span>Results</a></li>
+              <li><a href="#lessons"><span>13</span>Lessons learned</a></li>
+            </ol>
+          </div>
+        </nav>
+
+        <article class="cs-content">
+
+          <!-- 01 ================================================================ -->
+          <section class="cs-section" id="summary" aria-labelledby="h-summary">
+            <span class="cs-section__no">01 — Engineering summary</span>
+            <h2 id="h-summary">An LLM application engineered as a software system, not a chatbot</h2>
+            <div class="prose">
+              <p>The business runs on a relational database with more than 50 tables. Every one-off question about volumes, payments, status or trends used to wait for a developer or a pre-built report. The assistant lets managers ask those questions directly and get an answer in minutes, with no new risk to the data.</p>
+              <p>The language model has two narrow responsibilities. SQL analysis proposes one query, and may take extra turns to look up schema through a tool. Result explanation describes the rows that came back. Everything else is application code: authentication, dates, retrieval, validation, permissions, limits, execution and audit. Whether an answer is correct, safe and affordable depends mostly on that code.</p>
+            </div>
+            <p class="callout"><span class="label label--copper">What this case study demonstrates</span>How to connect an LLM to business data safely: retrieve the right context, give the model controlled tool access, generate SQL, validate the untrusted output, execute it under restricted permissions, manage conversation context, cut token consumption and make every answer traceable.</p>
+
+            <h3>My contributions</h3>
+            <div class="prose"><p>I designed and built the whole system: API, retrieval, tools, guardrails, audit and tests. Then I audited my own first version and reworked it. The cards below are that second pass.</p></div>
+            <ul class="contrib">
+              <li><h4>Audited the first version end to end</h4><p>Traced one question end to end through every prompt and model call: about 16,000 input tokens, most of it schema.</p><p class="why"><b>Why</b>That turned opinions into a measured list of fixes, ranked by safety, then correctness, then cost.</p></li>
+              <li><h4>Designed and built schema retrieval</h4><p>Replaced the full-schema prompt with retrieved tables plus on-demand lookups. Schema prompt went from 58K to 33K characters (−43%).</p><p class="why"><b>Why</b>A smaller, focused context is cheaper, and the model has fewer irrelevant tables to get wrong.</p></li>
+              <li><h4>Built controlled tool calling</h4><p>Two read-only knowledge tools: the model asks for a table's columns, joins and rules, or searches the business rules, when it needs them. They return reviewed metadata only.</p><p class="why"><b>Why</b>The model gets more context only when it needs it, and no tool can reach business data.</p></li>
+              <li><h4>Hardened SQL validation and database safety</h4><p>Text and regex checks followed by a SQL parser, a row cap of 50 or fewer, a query timeout, column-level grants, sanitised errors and rate limiting.</p><p class="why"><b>Why</b>Safety is enforced by code and database permissions, not by how the prompt is worded.</p></li>
+              <li><h4>Improved prompt caching, added token and cost visibility</h4><p>Separated stable instructions from per-request content. Recorded input, output and cached tokens, model invocations and cost for each analytical answer.</p><p class="why"><b>Why</b>Cost becomes a number per answer that can be watched and compared, not a monthly surprise.</p></li>
+              <li><h4>Removed unnecessary model calls</h4><p>Greetings and empty results are answered by code, with no model call.</p><p class="why"><b>Why</b>No tokens are spent where the answer is already known.</p></li>
+              <li><h4>Managed conversation context</h4><p>Follow-up questions reuse the earlier answer's date range and tables, rebuilt on the server.</p><p class="why"><b>Why</b>"Compare with the previous month" has to mean the month before the one just discussed.</p></li>
+              <li><h4>Error handling, tests and reliability</h4><p>Improved error handling, wrote automated tests against a mocked model provider, and weighed database load in every limit. Deployed on AWS EC2 and RDS.</p><p class="why"><b>Why</b>Changes can be tested without calling a paid model or putting production at risk.</p></li>
+            </ul>
+            <h3>What I built, measured and improved</h3>
+            <div class="ledger ledger--3">
+              <div>
+                <span class="label">Built · version 1</span>
+                <ul class="ticks">
+                  <li>Laravel API, Next.js client, JWT auth and per-user conversations</li>
+                  <li>Text-to-SQL pipeline: SQL analyst, read-only execution, result explainer</li>
+                  <li>Full schema description in every prompt: ~58K characters, about 16K input tokens for one audited question</li>
+                </ul>
+              </div>
+              <div>
+                <span class="label label--copper">Measured and improved · version 2</span>
+                <ul class="ticks">
+                  <li>Schema RAG plus two knowledge tools (−43% initial schema prompt)</li>
+                  <li>Prompt caching, with per-answer tokens, cost and duration</li>
+                  <li>No model call for greetings or empty results</li>
+                  <li>Text checks, then a SQL parser. A row cap of 50 or fewer, a query timeout, column-level grants, one repair try.</li>
+                  <li>Conversation memory with older-turn summaries, and clarifying questions</li>
+                  <li>Tests against a mocked provider, plus a golden-question evaluation harness. Deployed on AWS EC2 and RDS.</li>
+                </ul>
+              </div>
+              <div>
+                <span class="label">Next</span>
+                <ul class="ticks">
+                  <li>Golden-set evaluation repeated on real data and used as a release gate</li>
+                  <li>Hybrid retrieval, adopted only if it wins on the golden set</li>
+                  <li>Per-stage timings in the audit record</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 ================================================================ -->
+          <section class="cs-section" id="architecture" aria-labelledby="h-arch">
+            <span class="cs-section__no">02 — Architecture</span>
+            <h2 id="h-arch">The model proposes. The application decides.</h2>
+            <div class="prose">
+              <p>Seven kinds of components, each with one owner. The application (A) handles every request and makes every decision. The model (B) has two responsibilities, SQL analysis and result explanation, and is invoked only for those. It reads reviewed schema knowledge (C) through retrieval and through two read-only knowledge tools (D). Its SQL must cross a trust boundary (E) before anything touches the database (F). Every analytical answer leaves an audit trail (G).</p>
+            </div>
+
+            <figure class="diagram" aria-labelledby="fig1-cap">
+              <div class="diagram__scroll" tabindex="0" role="group" aria-label="System architecture diagram, scrollable">
+<svg class="dg" viewBox="0 0 1000 640" role="img" aria-labelledby="fig1-t fig1-d" xmlns="http://www.w3.org/2000/svg"><title id="fig1-t">System architecture of the analytics assistant</title><desc id="fig1-d">The application owns request handling, context engineering, a schema lookup tool, SQL validation, read-only execution, result formatting and audit. The language model has two responsibilities: a SQL analyst that proposes one query and may request schema metadata through two read-only knowledge tools over extra invocations, and a result explainer. The proposed SQL crosses a trust boundary where it is validated and run on a SELECT-only account against the operational database.</desc><defs><marker id="f1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#82969A"/></marker><marker id="f1-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#C17A53"/></marker><marker id="f1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#A3AFB2"/></marker></defs><rect class="zone" x="184" y="28" width="532" height="604"/><text x="184" y="18" class="zl" text-anchor="start">A · APPLICATION — Laravel API · deterministic code, owns every decision</text><rect class="zone zone--model" x="740" y="28" width="248" height="186"/><text x="740" y="18" class="zl" text-anchor="start">B · MODEL PROVIDER</text><rect class="zone zone--model" x="740" y="512" width="248" height="88"/><text x="740" y="504" class="zl" text-anchor="start">B · MODEL PROVIDER</text><rect class="boundary" x="10" y="352" width="712" height="124"/><text x="22" y="370" class="bl" text-anchor="start">E · TRUST BOUNDARY — model output is untrusted until it passes here</text><text x="200" y="58" class="rl" text-anchor="start">REQUEST</text><text x="200" y="162" class="rl" text-anchor="start">CONTEXT ENGINEERING</text><text x="200" y="262" class="rl" text-anchor="start">CONTROLLED TOOL</text><text x="200" y="520" class="rl" text-anchor="start">OUTPUT + OBSERVABILITY</text><g class="n n--app"><rect x="20" y="66" width="144" height="64"/><text x="30" y="91" class="t" text-anchor="start">Web client</text><text x="30" y="107" class="s" text-anchor="start">Next.js · sends only</text><text x="30" y="120" class="s" text-anchor="start">the new question</text></g><g class="n n--know"><rect x="20" y="170" width="144" height="160"/><text x="157" y="182" class="tag" text-anchor="end">C</text><text x="30" y="195" class="t" text-anchor="start">Schema knowledge</text><text x="30" y="211" class="s" text-anchor="start">reviewed table notes</text><text x="30" y="224" class="s" text-anchor="start">column meanings</text><text x="30" y="237" class="s" text-anchor="start">relationships</text><text x="30" y="250" class="s" text-anchor="start">synonyms · rules</text><text x="30" y="263" class="s" text-anchor="start">status meanings</text><text x="30" y="276" class="s" text-anchor="start">excluded tables</text><text x="30" y="289" class="s" text-anchor="start">hidden columns</text></g><g class="n n--db"><path d="M20,395 A72.0,7 0 0 1 164,395 V453 A72.0,7 0 0 1 20,453 Z"/><path class="rim" d="M20,395 A72.0,7 0 0 0 164,395"/><text x="156" y="414" class="tag" text-anchor="end">F</text><text x="30" y="420" class="t" text-anchor="start">Operational DB</text><text x="30" y="436" class="s" text-anchor="start">MySQL · read only</text><text x="30" y="449" class="s" text-anchor="start">owned by another app</text></g><g class="n n--db"><path d="M20,535 A72.0,7 0 0 1 164,535 V593 A72.0,7 0 0 1 20,593 Z"/><path class="rim" d="M20,535 A72.0,7 0 0 0 164,535"/><text x="156" y="554" class="tag" text-anchor="end">G</text><text x="30" y="560" class="t" text-anchor="start">Assistant DB</text><text x="30" y="576" class="s" text-anchor="start">users · chats · answers</text><text x="30" y="589" class="s" text-anchor="start">audit records</text></g><g class="n n--app"><rect x="200" y="66" width="160" height="64"/><text x="353" y="78" class="tag" text-anchor="end">A</text><text x="210" y="91" class="t" text-anchor="start">Authentication</text><text x="210" y="107" class="s" text-anchor="start">JWT · per-user</text><text x="210" y="120" class="s" text-anchor="start">conversation scope</text></g><g class="n n--app"><rect x="370" y="66" width="160" height="64"/><text x="523" y="78" class="tag" text-anchor="end">A</text><text x="380" y="91" class="t" text-anchor="start">Rate limiting</text><text x="380" y="107" class="s" text-anchor="start">throttles requests</text><text x="380" y="120" class="s" text-anchor="start">before any model call</text></g><g class="n n--app"><rect x="540" y="66" width="160" height="64"/><text x="693" y="78" class="tag" text-anchor="end">A</text><text x="550" y="91" class="t" text-anchor="start">Request validation</text><text x="550" y="107" class="s" text-anchor="start">shape · length</text><text x="550" y="120" class="s" text-anchor="start">conversation ownership</text></g><g class="n n--know"><rect x="200" y="170" width="118" height="64"/><text x="311" y="182" class="tag" text-anchor="end">C</text><text x="210" y="195" class="t" text-anchor="start">Schema retriever</text><text x="210" y="211" class="s" text-anchor="start">terms → tables,</text><text x="210" y="224" class="s" text-anchor="start">rules, joins</text></g><g class="n n--app"><rect x="328" y="170" width="118" height="64"/><text x="439" y="182" class="tag" text-anchor="end">A</text><text x="338" y="195" class="t" text-anchor="start">Memory</text><text x="338" y="211" class="s" text-anchor="start">prior questions,</text><text x="338" y="224" class="s" text-anchor="start">periods, tables</text></g><g class="n n--app"><rect x="456" y="170" width="118" height="64"/><text x="567" y="182" class="tag" text-anchor="end">A</text><text x="466" y="195" class="t" text-anchor="start">Date resolver</text><text x="466" y="211" class="s" text-anchor="start">phrases → exact</text><text x="466" y="224" class="s" text-anchor="start">date ranges</text></g><g class="n n--app"><rect x="584" y="170" width="116" height="64"/><text x="693" y="182" class="tag" text-anchor="end">A</text><text x="594" y="195" class="t" text-anchor="start">Prompt builder</text><text x="594" y="211" class="s" text-anchor="start">cached prefix +</text><text x="594" y="224" class="s" text-anchor="start">dynamic context</text></g><g class="n n--tool"><rect x="200" y="270" width="500" height="58"/><text x="693" y="282" class="tag" text-anchor="end">D</text><text x="210" y="295" class="t" text-anchor="start">Knowledge tools</text><text x="210" y="311" class="s" text-anchor="start">describe tables · search business rules · run by the app · metadata only</text></g><g class="n n--gate"><rect x="200" y="392" width="216" height="64"/><text x="409" y="404" class="tag" text-anchor="end">F</text><text x="210" y="417" class="t" text-anchor="start">Read-only executor</text><text x="210" y="433" class="s" text-anchor="start">SELECT-only, column grants</text><text x="210" y="446" class="s" text-anchor="start">query timeout · safe errors</text></g><g class="n n--gate"><rect x="448" y="392" width="252" height="64"/><text x="693" y="404" class="tag" text-anchor="end">E</text><text x="458" y="417" class="t" text-anchor="start">SQL validator</text><text x="458" y="433" class="s" text-anchor="start">text checks · one read query</text><text x="458" y="446" class="s" text-anchor="start">no clock/system/locks · LIMIT</text></g><g class="n n--audit"><rect x="200" y="528" width="128" height="64"/><rect class="inner" x="203" y="531" width="122" height="58"/><text x="321" y="540" class="tag" text-anchor="end">G</text><text x="210" y="553" class="t" text-anchor="start">Audit record</text><text x="210" y="569" class="s" text-anchor="start">tokens · cache ·</text><text x="210" y="582" class="s" text-anchor="start">cost · invocations</text></g><g class="n n--app"><rect x="352" y="528" width="160" height="64"/><text x="505" y="540" class="tag" text-anchor="end">G</text><text x="362" y="553" class="t" text-anchor="start">Answer + provenance</text><text x="362" y="569" class="s" text-anchor="start">SQL · period · tables</text><text x="362" y="582" class="s" text-anchor="start">row count</text></g><g class="n n--app"><rect x="536" y="528" width="164" height="64"/><text x="693" y="540" class="tag" text-anchor="end">A</text><text x="546" y="553" class="t" text-anchor="start">Result formatter</text><text x="546" y="569" class="s" text-anchor="start">rows → compact table</text><text x="546" y="582" class="s" text-anchor="start">empty → no model call</text></g><g class="n n--model"><rect x="750" y="40" width="228" height="162"/><text x="971" y="52" class="tag" text-anchor="end">B</text><text x="760" y="65" class="t" text-anchor="start">SQL analyst</text><text x="760" y="81" class="s" text-anchor="start">model role 1 · 1+ invocations</text><text x="760" y="94" class="s" text-anchor="start">maps the question to SQL</text><text x="760" y="107" class="s" text-anchor="start">using retrieved context</text><text x="760" y="120" class="s" text-anchor="start"></text><text x="760" y="133" class="s" text-anchor="start">may request more schema</text><text x="760" y="146" class="s" text-anchor="start">through the tool</text><text x="760" y="159" class="s" text-anchor="start"></text><text x="760" y="172" class="s" text-anchor="start">proposes one query</text></g><g class="n n--model"><rect x="750" y="522" width="228" height="70"/><text x="971" y="534" class="tag" text-anchor="end">B</text><text x="760" y="547" class="t" text-anchor="start">Result explainer</text><text x="760" y="563" class="s" text-anchor="start">model role 2</text><text x="760" y="576" class="s" text-anchor="start">rows → short answer</text></g><path class="w" d="M164,98 H198" marker-start="url(#f1-m)" marker-end="url(#f1-m)"/><path class="w" d="M164,202 H198" marker-end="url(#f1-g)"/><path class="w" d="M164,299 H198" marker-end="url(#f1-g)"/><path class="w" d="M700,190 H748" marker-end="url(#f1-m)"/><text x="724" y="182" class="wl" text-anchor="middle">prompt</text><path class="w w--tool" d="M790,202 V286 H702" marker-end="url(#f1-c)"/><path class="w w--tool" d="M702,314 H830 V204" marker-end="url(#f1-c)"/><text x="840" y="268" class="wl wl--c" text-anchor="start">① tool request</text><text x="840" y="282" class="wl wl--c" text-anchor="start">② metadata</text><path class="w w--sql" d="M960,202 V424 H702" marker-end="url(#f1-c)"/><text x="830" y="416" class="wl wl--c" text-anchor="middle">proposed SQL</text><text x="830" y="440" class="wl" text-anchor="middle">(untrusted input)</text><path class="w w--sql" d="M448,424 H418" marker-end="url(#f1-c)"/><path class="w w--sql" d="M200,424 H166" marker-start="url(#f1-c)" marker-end="url(#f1-c)"/><path class="w" d="M308,456 V498 H618 V526" marker-end="url(#f1-m)"/><text x="326" y="492" class="wl" text-anchor="start">rows (capped)</text><path class="w" d="M700,560 H748" marker-end="url(#f1-m)"/><path class="w" d="M864,592 V620 H432 V594" marker-end="url(#f1-m)"/><text x="648" y="614" class="wl" text-anchor="middle">plain-language answer</text><path class="w" d="M352,560 H330" marker-end="url(#f1-m)"/><path class="w" d="M200,560 H166" marker-end="url(#f1-m)"/></svg>
+              </div>
+              <figcaption class="figcap" id="fig1-cap"><b>Fig. 1</b> System architecture. Letters match the component groups above. The answer goes back to the client through the API. <span class="diagram__hint">Scroll sideways to see the whole figure.</span></figcaption>
+            </figure>
+            <ul class="legend" aria-label="Diagram legend">
+              <li><i aria-hidden="true"></i>Application code (deterministic)</li>
+              <li><i class="lg-model" aria-hidden="true"></i>Model call (probabilistic)</li>
+              <li><i class="lg-know" aria-hidden="true"></i>Schema knowledge and retrieval</li>
+              <li><i class="lg-tool" aria-hidden="true"></i>Tool request and response</li>
+              <li><i class="lg-gate" aria-hidden="true"></i>Validation and database access</li>
+              <li><i class="lg-bound" aria-hidden="true"></i>Trust boundary</li>
+              <li><i class="lg-audit" aria-hidden="true"></i>Audit and observability</li>
+              <li><i class="lg-wire" aria-hidden="true"></i>Path of untrusted SQL</li>
+            </ul>
+            <details class="textalt">
+              <summary>Text version of Fig. 1</summary>
+              <ol>
+                <li><strong>Request (A):</strong> the web client sends only the new question. The API authenticates it (JWT), applies rate limits and checks the request.</li>
+                <li><strong>Context engineering (A, C):</strong> the schema retriever picks relevant tables and rules from reviewed schema knowledge. Memory supplies earlier questions with their periods and tables. The date resolver turns phrases into exact ranges. The prompt builder puts these behind a stable, cached instruction prefix.</li>
+                <li><strong>SQL analyst (B):</strong> the first model responsibility proposes one SQL query. It may ask for more schema through the knowledge tools (D), which adds a model invocation per round trip. The application runs the tool, which returns metadata only.</li>
+                <li><strong>Trust boundary (E):</strong> the proposed SQL is validated, capped and run by the read-only executor on a SELECT-only account against the operational database (F).</li>
+                <li><strong>Output (A, B, G):</strong> rows are formatted. The result explainer, the second model responsibility, writes a short answer. The answer is stored with its SQL, period, tables and row count, and an audit record keeps tokens, model calls and cost.</li>
+              </ol>
+            </details>
+
+            <h3>One question, end to end</h3>
+            <div class="prose">
+              <p>The same system as a sequence. The copper lines are where model output travels toward the database. Each of them passes the validator first.</p>
+            </div>
+            <figure class="diagram" aria-labelledby="fig2-cap">
+              <div class="diagram__scroll" tabindex="0" role="group" aria-label="Request lifecycle diagram, scrollable">
+<svg class="dg dg--seq" viewBox="0 0 1000 752" role="img" aria-labelledby="fig2-t" xmlns="http://www.w3.org/2000/svg"><title id="fig2-t">Request lifecycle, as a sequence of numbered messages. A text version follows the figure.</title><defs><marker id="f2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#82969A"/></marker><marker id="f2-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#C17A53"/></marker><marker id="f2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#A3AFB2"/></marker></defs><rect class="boundary" x="629" y="8" width="241" height="736"/><text x="637" y="736" class="bl" text-anchor="start">E · TRUST BOUNDARY</text><line class="life" x1="62" y1="56" x2="62" y2="722"/><g class="n n--app"><rect x="6" y="18" width="112" height="36"/><text x="62" y="41" class="t t--sm" text-anchor="middle">User</text></g><line class="life" x1="187" y1="56" x2="187" y2="722"/><g class="n n--app"><rect x="131" y="18" width="112" height="36"/><text x="187" y="41" class="t t--sm" text-anchor="middle">API + orchestration</text></g><line class="life" x1="312" y1="56" x2="312" y2="722"/><g class="n n--know"><rect x="256" y="18" width="112" height="36"/><text x="312" y="41" class="t t--sm" text-anchor="middle">Schema retriever</text></g><line class="life" x1="437" y1="56" x2="437" y2="722"/><g class="n n--model"><rect x="381" y="18" width="112" height="36"/><text x="437" y="41" class="t t--sm" text-anchor="middle">SQL analyst · LLM</text></g><line class="life" x1="562" y1="56" x2="562" y2="722"/><g class="n n--tool"><rect x="506" y="18" width="112" height="36"/><text x="562" y="41" class="t t--sm" text-anchor="middle">Schema tool</text></g><line class="life" x1="687" y1="56" x2="687" y2="722"/><g class="n n--gate"><rect x="631" y="18" width="112" height="36"/><text x="687" y="41" class="t t--sm" text-anchor="middle">SQL validator</text></g><line class="life" x1="812" y1="56" x2="812" y2="722"/><g class="n n--gate"><rect x="756" y="18" width="112" height="36"/><text x="812" y="41" class="t t--sm" text-anchor="middle">Operational DB</text></g><line class="life" x1="937" y1="56" x2="937" y2="722"/><g class="n n--model"><rect x="881" y="18" width="112" height="36"/><text x="937" y="41" class="t t--sm" text-anchor="middle">Explainer · LLM</text></g><path class="w" d="M65,92 H184" marker-end="url(#f2-m)"/><text x="124.5" y="85" class="ml" text-anchor="middle">1  question (+ JWT)</text><path class="w" d="M190,118 H209 V132 H192" marker-end="url(#f2-m)"/><text x="217" y="129" class="ml" text-anchor="start">2  authenticate · rate-limit · validate request</text><path class="w" d="M190,152 H209 V166 H192" marker-end="url(#f2-m)"/><text x="217" y="163" class="ml" text-anchor="start">3  load conversation · resolve dates in code</text><path class="w" d="M190,194 H309" marker-end="url(#f2-m)"/><text x="249.5" y="187" class="ml" text-anchor="middle">4  find tables, rules, synonyms</text><path class="w w--ret" d="M309,228 H190" marker-end="url(#f2-m)"/><text x="249.5" y="221" class="ml" text-anchor="middle">5  relevant schema context</text><path class="w" d="M190,262 H434" marker-end="url(#f2-m)"/><text x="312.0" y="255" class="ml" text-anchor="middle">6  cached instructions + context + question</text><path class="w w--tool" d="M440,296 H559" marker-end="url(#f2-c)"/><text x="499.5" y="289" class="ml wl--c" text-anchor="middle">7  tool request: lookup(table)</text><path class="w w--tool w--ret" d="M559,330 H440" marker-end="url(#f2-c)"/><text x="499.5" y="323" class="ml wl--c" text-anchor="middle">8  tables · joins · rules</text><rect class="frame" x="12" y="350" width="495" height="66"/><text x="18" y="363" class="fl" text-anchor="start">ALT · context not enough to answer</text><path class="w w--ret" d="M434,392 H65" marker-end="url(#f2-m)"/><text x="249.5" y="385" class="ml" text-anchor="middle">clarifying question instead of SQL</text><text x="18" y="426" class="fl" text-anchor="start">ELSE</text><path class="w w--sql" d="M440,440 H684" marker-end="url(#f2-c)"/><text x="562.0" y="433" class="ml wl--c" text-anchor="middle">9  proposed SQL (untrusted)</text><path class="w" d="M690,466 H709 V480 H692" marker-end="url(#f2-m)"/><text x="717" y="477" class="ml" text-anchor="start">10  parse · one SELECT · scope</text><text x="717" y="491" class="ml" text-anchor="start">    cap rows · refused → one repair try</text><path class="w w--sql" d="M690,524 H809" marker-end="url(#f2-c)"/><text x="749.5" y="517" class="ml wl--c" text-anchor="middle">11  run read-only</text><path class="w w--ret" d="M809,558 H190" marker-end="url(#f2-m)"/><text x="499.5" y="551" class="ml" text-anchor="middle">12  rows (capped)</text><path class="w" d="M190,592 H934" marker-end="url(#f2-m)"/><text x="562.0" y="585" class="ml" text-anchor="middle">13  formatted rows + question  (skipped when empty)</text><path class="w w--ret" d="M934,626 H190" marker-end="url(#f2-m)"/><text x="562.0" y="619" class="ml" text-anchor="middle">14  plain-language answer</text><path class="w" d="M190,652 H209 V666 H192" marker-end="url(#f2-m)"/><text x="217" y="663" class="ml" text-anchor="start">15  store answer: SQL · period · tables · tokens · cost</text><path class="w w--ret" d="M184,694 H65" marker-end="url(#f2-m)"/><text x="124.5" y="687" class="ml" text-anchor="middle">16  answer + provenance</text></svg>
+              </div>
+              <figcaption class="figcap" id="fig2-cap"><b>Fig. 2</b> Request lifecycle. Solid arrows are calls, dashed arrows are returns, dotted copper arrows are the tool loop. <span class="diagram__hint">Scroll sideways to see the whole figure.</span></figcaption>
+            </figure>
+            <details class="textalt">
+              <summary>Text version of Fig. 2</summary>
+              <ol>
+                <li>The user sends a question with their token.</li>
+                <li>The API authenticates, applies rate limits and checks the request.</li>
+                <li>It loads the conversation and resolves relative dates in code.</li>
+                <li>It asks the schema retriever for relevant tables, rules and synonyms…</li>
+                <li>…which returns a compact schema context.</li>
+                <li>The SQL analyst receives the cached instructions, that context and the question.</li>
+                <li>If it needs more detail, it sends a tool request for a table's metadata.</li>
+                <li>The application runs the lookup and returns columns, joins and rules. (Steps 7–8 can repeat.)</li>
+                <li>Alternatively, when the context cannot support an answer, the analyst returns a clarifying question instead of SQL. Otherwise, it proposes one SQL query.</li>
+                <li>The validator checks the text: a single read-only statement, with no clock functions, system tables or locks. It adds or lowers the row limit. If the check or the database refuses the query, the analyst gets one repair try with the error, and after that the user gets a safe message.</li>
+                <li>The query runs on the read-only account…</li>
+                <li>…and returns a capped set of rows.</li>
+                <li>The result explainer gets the formatted rows and the question. Empty results skip this call.</li>
+                <li>It returns a plain-language answer.</li>
+                <li>The API stores the answer with its SQL, period, tables, token usage and cost.</li>
+                <li>The user gets the answer and its provenance.</li>
+              </ol>
+            </details>
+          </section>
+
+          <!-- 03 ================================================================ -->
+          <section class="cs-section" id="rag" aria-labelledby="h-rag">
+            <span class="cs-section__no">03 — Schema RAG</span>
+            <h2 id="h-rag">Retrieval-augmented generation over the database's meaning <span class="status status--impl">Implemented</span></h2>
+            <div class="prose">
+              <p>A model can only write correct SQL if it knows what the tables mean. The first version sent the entire schema description with every question. In the audit, that was the largest part of about 16,000 input tokens per question. It also buried the two tables that mattered among fifty that didn't.</p>
+              <p>The assistant now retrieves the schema knowledge each question needs and builds the prompt from that. The full reviewed knowledge stays in the knowledge source. Only the initial prompt is smaller, and the rest of the approved metadata is still reachable through the lookup tool.</p>
+            </div>
+
+            <ol class="stages" aria-label="Schema RAG stages">
+              <li><h3>Retrieval</h3><p>Match the question's words against reviewed table descriptions, keywords, synonyms and business rules. Follow known relationships to pull in the tables a join needs.</p><span class="label who">Application code · C</span></li>
+              <li><h3>Context construction</h3><p>Render only the selected tables: their columns, meanings, join paths, status codes and rules, as a compact block. Excluded tables and hidden columns are never rendered.</p><span class="label who">Application code · A</span></li>
+              <li><h3>Augmented generation</h3><p>The SQL analyst writes SQL grounded in that block and the exact dates. If something is missing, it asks through the knowledge tools rather than guessing.</p><span class="label who">Model · B</span></li>
+            </ol>
+
+            <p class="callout"><span class="label label--copper">What is retrieved, and what is not</span>Schema RAG retrieves <strong>database structure and business metadata</strong>, not business records. Retrieval reads reviewed documentation. It doesn't run SQL, doesn't connect to the operational database and has no access to customer data.</p>
+
+            <h3>The knowledge it retrieves from</h3>
+            <div class="table-wrap">
+              <table class="data-table data-table--stack">
+                <caption class="label">Fig. 3 — Kinds of schema knowledge, with synthetic examples</caption>
+                <thead><tr><th scope="col">Knowledge</th><th scope="col">Synthetic example</th><th scope="col">Why the model needs it</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Table description</th><td><code>orders</code>: one row per customer order</td><td>To choose the right table</td></tr>
+                  <tr><th scope="row">Column description</th><td><code>placed_at</code>: when the order was received, local time</td><td>To choose the right date column</td></tr>
+                  <tr><th scope="row">Relationship</th><td><code>orders.region_id → regions.id</code></td><td>To write the join</td></tr>
+                  <tr><th scope="row">Business term, synonym</th><td>"sales", "purchases" → <code>orders</code></td><td>To map the user's words to tables</td></tr>
+                  <tr><th scope="row">Business rule</th><td>Orders are "received" on <code>placed_at</code>. Soft-deleted rows never count.</td><td>To apply definitions consistently</td></tr>
+                  <tr><th scope="row">Status meaning</th><td><code>status = 4</code> means completed</td><td>To turn "completed" into a code</td></tr>
+                  <tr><th scope="row">Excluded table</th><td><code>payment_tokens</code>: never described, never queryable</td><td>To keep it out of scope entirely</td></tr>
+                  <tr><th scope="row">Hidden column</th><td><code>customers.email</code>: not shown to the model, rejected by the validator</td><td>To keep sensitive fields out</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Worked example</h3>
+            <div class="prose">
+              <p>Question: <em>"How many completed orders did we receive last month by region?"</em></p>
+            </div>
+            <div class="table-wrap mt-5">
+              <table class="data-table data-table--stack">
+                <caption class="label">Fig. 4 — What each phrase resolves to. Two tables reach the prompt instead of fifty.</caption>
+                <thead><tr><th scope="col">Phrase</th><th scope="col">Matched by</th><th scope="col">Resolves to</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">"orders"</th><td>Table keyword</td><td><code>orders</code></td></tr>
+                  <tr><th scope="row">"completed"</th><td>Status meaning</td><td><code>orders.status = 4</code></td></tr>
+                  <tr><th scope="row">"receive"</th><td>Business rule</td><td>Count by <code>orders.placed_at</code>, not by completion date</td></tr>
+                  <tr><th scope="row">"by region"</th><td>Synonym + relationship</td><td>Join <code>regions</code> on <code>region_id</code>, group by region name</td></tr>
+                  <tr><th scope="row">(implicit)</th><td>Business rule</td><td>Exclude soft-deleted orders</td></tr>
+                  <tr><th scope="row">"last month"</th><td>Date resolver, not retrieval</td><td><code>2026-11-01 00:00</code> ≤ <code>placed_at</code> &lt; <code>2026-12-01 00:00</code>, business time zone</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Why keyword, synonym and rule retrieval instead of vectors</h3>
+            <div class="prose">
+              <p>This is retrieval-augmented generation without embeddings, and for this problem that is deliberate. The schema is structured and finite: about fifty tables. Its meaning lives in a business vocabulary that changes slowly. Deterministic retrieval over reviewed metadata has three properties that matter here:</p>
+              <ul class="ticks">
+                <li><strong>Explainable.</strong> A trace shows exactly which term matched which table.</li>
+                <li><strong>Testable.</strong> A wrong pick becomes a permanent regression test, fixed by adding a synonym or rule.</li>
+                <li><strong>No new infrastructure.</strong> No embedding pipeline or vector store to run, pay for or keep in sync.</li>
+              </ul>
+              <p><strong>Its limit:</strong> phrasing that no synonym covers can miss a table. The knowledge tools are the second chance: the search tool runs the same keyword retrieval on the model's own English rewording of the question. A new synonym and a test is the permanent fix.</p>
+            </div>
+            <p class="callout"><span class="label">Possible next step <span class="status status--planned">Planned</span></span>Hybrid retrieval: embeddings over the same reviewed descriptions as a recall layer, with keyword and rule matching kept as the precision layer. It would be adopted only if it beats the current retriever on the golden-question set. Not implemented.</p>
+          </section>
+
+          <!-- 04 ================================================================ -->
+          <section class="cs-section" id="tools" aria-labelledby="h-tools">
+            <span class="cs-section__no">04 — LLM tool calling</span>
+            <h2 id="h-tools">LLM tool calling: giving the model controlled access to schema knowledge <span class="status status--impl">Implemented</span></h2>
+            <div class="prose">
+              <p>Retrieval is a good first guess, not a guarantee. When the analyst's context is not enough, for example a column it hasn't seen or a join it isn't sure of, it can ask for more instead of inventing it. Four separate things happen, and it matters who does each one:</p>
+            </div>
+            <ol class="stages stages--4" aria-label="Tool call sequence">
+              <li><h3>The model decides</h3><p>It returns a tool request instead of SQL: a tool name and arguments, such as a lookup for <code>regions</code>. This is only text. Nothing has run yet.</p><span class="label who">Model · B</span></li>
+              <li><h3>The application executes</h3><p>Code checks that the request names an approved table, reads its reviewed metadata, and removes excluded and hidden items.</p><span class="label who">Application · A + D</span></li>
+              <li><h3>The tool returns data</h3><p>Columns, types, meanings, join keys and rules come back as structured data, not prose.</p><span class="label who">Tool result · D</span></li>
+              <li><h3>The model continues</h3><p>The result is added to the conversation. The model carries on writing its SQL, or asks for one more lookup.</p><span class="label who">Model · B</span></li>
+            </ol>
+            <div class="table-wrap mt-5">
+              <table class="data-table data-table--stack">
+                <caption class="label">Four terms that are easy to blur</caption>
+                <thead><tr><th scope="col">Term</th><th scope="col">Who</th><th scope="col">What it is</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Model invocation</th><td>Application → model</td><td>One request to the provider. The analyst may need several for one question, one per tool round trip.</td></tr>
+                  <tr><th scope="row">Tool request</th><td>Model</td><td>Part of the model's response: a tool name and arguments. Text only. Nothing runs.</td></tr>
+                  <tr><th scope="row">Tool execution</th><td>Application</td><td>Code checks the request and reads approved metadata. It never touches the operational database.</td></tr>
+                  <tr><th scope="row">Tool result</th><td>Application → model</td><td>Structured metadata sent back in the next model invocation, which continues the SQL draft.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code">
+              <div class="code__bar"><span class="label">table-lookup tool definition (one of two)</span><span class="label label--copper">Illustrative, not the production definition</span></div>
+<pre><code>{
+  <span class="s">"name"</span>: <span class="s">"lookup_schema"</span>,
+  <span class="s">"description"</span>: <span class="s">"Columns, relationships and business rules for approved tables.
+                  Returns metadata only. Does not run queries."</span>,
+  <span class="s">"input_schema"</span>: {
+    <span class="s">"type"</span>: <span class="s">"object"</span>,
+    <span class="s">"properties"</span>: {
+      <span class="s">"tables"</span>: { <span class="s">"type"</span>: <span class="s">"array"</span>, <span class="s">"items"</span>: { <span class="s">"type"</span>: <span class="s">"string"</span> } }
+    },
+    <span class="s">"required"</span>: [<span class="s">"tables"</span>]
+  }
+}</code></pre>
+            </div>
+            <div class="compare">
+              <div>
+                <span class="label">What the tool is</span>
+                <ul class="ticks">
+                  <li>A bounded, read-only lookup into reviewed schema knowledge</li>
+                  <li>Run by application code, with the same exclusion list as retrieval</li>
+                  <li>A way to keep the first prompt small</li>
+                </ul>
+              </div>
+              <div>
+                <span class="label">What it is not</span>
+                <ul class="ticks">
+                  <li>Not a SQL execution tool. No tool can run SQL.</li>
+                  <li>Not access to rows, samples or customer data</li>
+                  <li>Not a multi-agent system. It is one model in a short loop inside a fixed pipeline.</li>
+                </ul>
+              </div>
+            </div>
+            <h3>Why controlled tool access</h3>
+            <div class="prose">
+              <ul class="ticks">
+                <li><strong>Less context by default.</strong> Detail is fetched only for the tables the model actually uses.</li>
+                <li><strong>More context when needed.</strong> The model can fill a gap instead of guessing a column name.</li>
+                <li><strong>Bounded access.</strong> The tool can only describe what the reviewed knowledge already allows.</li>
+                <li><strong>Inspectable.</strong> Each tool request and its result are visible in a trace.</li>
+                <li><strong>Knowledge is separate from execution.</strong> Getting information is one path. Running SQL is another, owned by the application.</li>
+              </ul>
+              <p>The cost: each tool round trip is another model turn, with more latency and tokens. That is why retrieval still does most of the work up front.</p>
+            </div>
+          </section>
+
+          <!-- 05 ================================================================ -->
+          <section class="cs-section" id="text-to-sql" aria-labelledby="h-t2s">
+            <span class="cs-section__no">05 — Natural language → SQL</span>
+            <h2 id="h-t2s">From natural language to SQL</h2>
+            <div class="prose">
+              <p>The analyst's job is to turn intent into a query. Each part of the question becomes one part of the SQL, and most of those parts depend on schema knowledge the model could not have guessed.</p>
+            </div>
+            <div class="table-wrap mt-5">
+              <table class="data-table data-table--stack">
+                <caption class="label">Fig. 5 — How the synthetic question maps to the parts of a query</caption>
+                <thead><tr><th scope="col">Part</th><th scope="col">From the question</th><th scope="col">Becomes</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Intent</th><td>"how many"</td><td><code>COUNT(*)</code></td></tr>
+                  <tr><th scope="row">Entity</th><td>"orders"</td><td><code>FROM orders o</code></td></tr>
+                  <tr><th scope="row">Relationship</th><td>"by region"</td><td><code>JOIN regions r ON r.id = o.region_id</code></td></tr>
+                  <tr><th scope="row">Filter: status</th><td>"completed"</td><td><code>o.status = 4</code>, from the status meaning</td></tr>
+                  <tr><th scope="row">Filter: period</th><td>"last month"</td><td>Exact range from the date resolver, on <code>placed_at</code></td></tr>
+                  <tr><th scope="row">Grouping</th><td>"by region"</td><td><code>GROUP BY r.name</code></td></tr>
+                  <tr><th scope="row">Sorting</th><td>(implied ranking)</td><td><code>ORDER BY completed_orders DESC</code></td></tr>
+                  <tr><th scope="row">Size</th><td>(policy)</td><td><code>LIMIT</code>, enforced by the validator whatever the model writes</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code">
+              <div class="code__bar"><span class="label">proposed.sql</span><span class="label label--copper">Synthetic schema · illustrative output</span></div>
+<pre><code><span class="k">SELECT</span> r.name <span class="k">AS</span> region,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> completed_orders
+<span class="k">FROM</span> orders o
+<span class="k">JOIN</span> regions r <span class="k">ON</span> r.id = o.region_id
+<span class="k">WHERE</span> o.status = <span class="s">4</span>                          <span class="c">-- "completed", from the status meaning</span>
+  <span class="k">AND</span> o.deleted_at <span class="k">IS NULL</span>                  <span class="c">-- business rule: soft-deleted rows never count</span>
+  <span class="k">AND</span> o.placed_at &gt;= <span class="s">'2026-11-01 00:00:00'</span>   <span class="c">-- dates come from code, not the model</span>
+  <span class="k">AND</span> o.placed_at &lt;  <span class="s">'2026-12-01 00:00:00'</span>
+<span class="k">GROUP BY</span> r.name
+<span class="k">ORDER BY</span> completed_orders <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="s">15</span>;                                   <span class="c">-- row limit from the validator; value illustrative</span></code></pre>
+            </div>
+            <h3>Why the metadata matters more than the model</h3>
+            <div class="prose">
+              <p>Every line in that query that could be wrong comes from knowledge the model doesn't have. A business user says "completed", and the database stores a number. "Received" means the order date, not the completion date. Deleted rows sit in the same table as live ones. Without the business metadata, a capable model still writes confident, well-formed and wrong SQL. With it, the model mostly has to put known parts together.</p>
+              <p>The model gives exact date ranges, not "last month", so it never computes calendar arithmetic. Its SQL is a <strong>proposal</strong>. It returns one statement for the application to check. It never decides whether that statement runs.</p>
+              <p><span class="status status--impl">Implemented</span> The analyst returns <strong>structured output</strong>, a JSON object with the query, so the application never has to dig SQL out of prose.</p>
+            </div>
+          </section>
+
+          <!-- 06 ================================================================ -->
+          <section class="cs-section" id="guardrails" aria-labelledby="h-guard">
+            <span class="cs-section__no">06 — Security</span>
+            <h2 id="h-guard">SQL guardrails: treating model-generated queries as untrusted input</h2>
+            <div class="prose">
+              <p>Model output is handled like input from a web form. It can be wrong. It can be steered by text in the question, which is prompt injection. It can be valid SQL that is still too expensive to run. A system prompt saying "only generate safe SQL" is a request to the model, not a control. The model is not trusted to enforce its own safety, so every control below works even when the model gets it wrong.</p>
+            </div>
+            <div class="table-wrap mt-5">
+              <table class="data-table data-table--stack">
+                <caption class="label">Fig. 6 — Defence in depth, outermost first</caption>
+                <thead><tr><th scope="col">#</th><th scope="col">Control</th><th scope="col">Enforced by</th><th scope="col">What it stops</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">01</td><th scope="row">Authentication, per-user conversations, rate limiting</th><td>API middleware</td><td>Anonymous use, reading another user's conversation, request floods that drive model and database cost</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">02</td><th scope="row">Excluded tables and hidden columns are never described</th><td>Schema knowledge</td><td>The model learning that sensitive objects exist</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">03</td><th scope="row">Tools return metadata only</th><td>Tool implementation</td><td>Reaching data through a tool. No tool executes SQL.</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">04</td><th scope="row">Single read-only statement</th><td>SQL validator, layer 1 (text checks)</td><td>Stacked queries, writes and schema changes (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>DROP</code>…), including after a <code>WITH</code></td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">05</td><th scope="row">Parsed statement check</th><td>SQL validator, layer 2 (SQL parser)</td><td>Unusual syntax that pattern matching can miss. The query is parsed into a syntax tree before it reaches the database.</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">06</td><th scope="row">No system schemas, sleep or lock functions, file writes or locking reads</th><td>SQL validator, layer 1</td><td>Reading MySQL's own catalog, tying up the server, or making the main application's writes wait</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">07</td><th scope="row">No database clock functions</th><td>SQL validator, layer 1</td><td>Wrong periods from the server's clock instead of resolved local dates</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">08</td><th scope="row">Row limit on every query</th><td>SQL validator</td><td>Large result sets, memory pressure in the API, oversized explainer prompts. Not expensive scans.</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">09</td><th scope="row">Execution time limit</th><td>MySQL session (<code>max_execution_time</code>)</td><td>Long-running scans that a row limit alone doesn't prevent</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">10</td><th scope="row">Allowed tables and columns only</th><td>MySQL grants, column by column</td><td>Out-of-scope reads, even when the model guesses a hidden name. The refusal becomes the error for one repair try.</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">11</td><th scope="row">Separate SELECT-only account</th><td>MySQL grants</td><td>Any write, even if every check above failed</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">12</td><th scope="row">Sanitised errors</th><td>Exception handling</td><td>Schema or query details leaking through database error text</td><td><span class="status status--impl">Implemented</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Five controls that are easy to confuse</h3>
+            <ul class="contrib">
+              <li><h4>Row limit: how much comes back</h4><p>Limits the rows returned. It does <em>not</em> bound the work the database does to find them: a sort over a large table still scans it.</p></li>
+              <li><h4>Execution limit: how long it may run</h4><p>Ends a query that runs too long, which protects a shared production database from expensive scans. It is a separate setting from the row cap.</p></li>
+              <li><h4>Object restrictions: what it may touch</h4><p>MySQL grants SELECT only on approved tables, column by column where a table holds personal data. A query that names a hidden column fails in the database, not in a regex.</p></li>
+              <li><h4>Application memory: what the API holds</h4><p>Because the row limit is part of the query, the API never loads an unbounded result into memory, and the explainer's prompt stays small.</p></li>
+              <li><h4>Read-only account: what it can do at all</h4><p>The real boundary. Even if the validator had a bug, the database would refuse a write. It is generated from the same exclusion list as the schema knowledge.</p></li>
+            </ul>
+
+            <h3>Row limits and database load</h3>
+            <div class="prose">
+              <p>Analytical answers are meant to be short. The target experience is a ranked list or summary a person can read, roughly 10–15 rows, and the analyst is told to prefer aggregates over listing rows. Every query also gets a hard row cap, set to 50 rows or fewer in production. The validator adds a <code>LIMIT</code>, or lowers a larger one to the cap, and a test covers both cases. A query asking for thousands of rows comes back capped, not rejected. The explainer sees at most 30 rows, with long text cells shortened.</p>
+              <p>Capping is a policy choice. It suits "top N" questions better than rejecting the query. Neither option stops the database from scanning a large table to produce the rows, so a separate execution-time limit stops any query that runs too long.</p>
+            </div>
+            <h3>What the validator checks <span class="status status--impl">Implemented</span></h3>
+            <div class="code">
+              <div class="code__bar"><span class="label">validation outline</span><span class="label label--copper">Pseudocode summary · not the production code</span></div>
+<pre><code><span class="c">// Layer 1: text and regex checks. Comments are stripped first,</span>
+<span class="c">// so a comment cannot hide or split a keyword.</span>
+refuse  executable comments  /*! … */
+check   starts with SELECT or WITH, no ';'   <span class="c">// one read statement</span>
+refuse  write and DDL keywords outside quoted text
+refuse  INTO OUTFILE, system schemas, SLEEP() and friends, FOR UPDATE
+refuse  server clock functions               <span class="c">// dates come from the resolver</span>
+<span class="c">// Layer 2: a SQL parser checks the parsed statement.</span>
+parse   into a syntax tree; refuse anything but one SELECT
+apply   row cap: add LIMIT, or lower a larger one   <span class="c">// ≤ 50 rows</span>
+run     on the SELECT-only account, with a statement timeout
+on refusal or database error → one repair try with the error, then a generic message</code></pre>
+            </div>
+            <div class="prose mt-5">
+              <p><strong>Layered, on purpose.</strong> The text checks are fast and easy to test, and they reject the obvious cases first. The SQL parser then checks the structure of the statement, which pattern matching alone can miss. Behind both sits the database account: SELECT only, column-level grants and a query timeout. It holds even if both application checks miss something.</p>
+            </div>
+          </section>
+
+          <!-- 07 ================================================================ -->
+          <section class="cs-section" id="context" aria-labelledby="h-ctx">
+            <span class="cs-section__no">07 — Context engineering</span>
+            <h2 id="h-ctx">What the model sees, and why it sees it</h2>
+            <div class="prose">
+              <p>Every model call is put together by the application from known parts. The order is deliberate: content that never changes comes first, so the provider can cache it. Content that changes with each request comes after it.</p>
+            </div>
+            <div class="prompt" role="table" aria-label="Anatomy of the SQL analyst prompt">
+              <div class="prompt__row prompt__row--head" role="row"><span class="label" role="columnheader">Segment</span><span class="label" role="columnheader">Contents</span><span class="label" role="columnheader">Changes</span></div>
+              <div class="prompt__row prompt__row--stable" role="row"><b role="cell">System instructions</b><span role="cell">Role, SQL rules, a directory of table names, how to use the given dates, the output format. <strong>Cached prefix.</strong></span><span class="label" role="cell">Per deploy</span></div>
+              <div class="prompt__row prompt__row--stable" role="row"><b role="cell">Tool definition</b><span role="cell">The two knowledge tools: names and input shapes</span><span class="label" role="cell">Per deploy</span></div>
+              <div class="prompt__row" role="row"><b role="cell">Resolved dates</b><span role="cell">Exact ranges for every date phrase, in the business time zone</span><span class="label" role="cell">Per request</span></div>
+              <div class="prompt__row" role="row"><b role="cell">Retrieved schema</b><span role="cell">Selected tables, columns, joins, status meanings and rules</span><span class="label" role="cell">Per request</span></div>
+              <div class="prompt__row" role="row"><b role="cell">Conversation context</b><span role="cell">Earlier questions in this conversation, with their periods and tables</span><span class="label" role="cell">Per turn</span></div>
+              <div class="prompt__row" role="row"><b role="cell">Question</b><span role="cell">The user's words, as typed</span><span class="label" role="cell">Per request</span></div>
+            </div>
+            <p class="figcap mt-5"><b>Fig. 7</b> Prompt anatomy for the SQL analyst. The copper edge marks the stable part. Nothing that changes per request goes into the system instructions, and a test checks this.</p>
+
+            <h3>Two model responsibilities with separate jobs</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th scope="col"></th><th scope="col">SQL analyst</th><th scope="col">Result explainer</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Job</th><td>Turn a question into one query</td><td>Turn rows into two or three sentences</td></tr>
+                  <tr><th scope="row">Sees schema</th><td>Yes, the retrieved slice and tool results</td><td>No</td></tr>
+                  <tr><th scope="row">Sees data</th><td>No rows, ever</td><td>Formatted, capped rows only</td></tr>
+                  <tr><th scope="row">Tools</th><td>Schema lookup (metadata)</td><td>None</td></tr>
+                  <tr><th scope="row">Skipped when</th><td>The message is a greeting</td><td>The result is empty</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="prose mt-5">
+              <p>Splitting them keeps each prompt small and focused. The model writing SQL never sees business rows, and the model writing prose never sees SQL-writing instructions. Each call can be tested and measured on its own. Model choice and reasoning effort are configuration, and they are changed only after an evaluation run.</p>
+            </div>
+
+            <h3>Deterministic work stays in code</h3>
+            <div class="compare">
+              <div>
+                <span class="label">Application code owns</span>
+                <ul class="ticks">
+                  <li>Authentication, rate limits, conversation ownership</li>
+                  <li>Dates and time zones</li>
+                  <li>Schema retrieval and context construction</li>
+                  <li>Validation, permissions, row limits, execution</li>
+                  <li>Formatting, audit, token and cost accounting</li>
+                </ul>
+              </div>
+              <div>
+                <span class="label">The model owns</span>
+                <ul class="ticks">
+                  <li>Mapping business language to a query</li>
+                  <li>Deciding when it needs more schema</li>
+                  <li>Explaining a result in plain language</li>
+                </ul>
+              </div>
+            </div>
+            <div class="prose mt-5">
+              <p>Anything with one correct answer, such as a date range, a permission check or a limit, is cheaper, faster and more reliable in code. The model is used only where language is the problem.</p>
+            </div>
+
+            <span class="label kicker">Conversation memory</span>
+            <h3>Follow-up questions</h3>
+            <div class="prose">
+              <p>Conversations are stored per user. The client sends only the new question. The server rebuilds the history from stored answers, so a client cannot inject invented earlier turns. Each stored answer carries structured fields, including the date range and tables it used, and a follow-up question depends on those.</p>
+            </div>
+            <ul class="dialogue" aria-label="Synthetic follow-up example">
+              <li class="q"><span class="label">Question 1</span>Show completed orders last month.</li>
+              <li class="a"><span class="label">Stored with the answer</span>period <code>2026-11-01 … 2026-11-30</code> · tables <code>orders</code> · rule: completed = status 4</li>
+              <li class="q"><span class="label">Question 2</span>Now compare that with the previous month.</li>
+              <li class="a"><span class="label">Resolved from context</span>"that" = completed orders · "previous month" = <code>2026-10-01 … 2026-10-31</code>, the month before the stored period</li>
+            </ul>
+            <div class="prose mt-5">
+              <p>The second question has no table, no metric and no absolute date. Without the stored period, "previous month" would be worked out from today, which gives November, the month already shown. Without the stored tables, retrieval would have nothing to match. Memory is what makes the follow-up mean what the user intended.</p>
+              <p>Memory covers one conversation. It is not an unlimited or long-term memory. <span class="status status--impl">Implemented</span> Recent turns are sent in full, with their SQL and exact dates. Older turns are sent as one-line summaries, so a long conversation stays within a fixed context budget. After a long gap, the model is told the user is returning, so "today" isn't confused with the earlier conversation.</p>
+            </div>
+          </section>
+
+          <!-- 08 ================================================================ -->
+          <section class="cs-section" id="performance" aria-labelledby="h-perf">
+            <span class="cs-section__no">08 — Performance &amp; cost</span>
+            <h2 id="h-perf">Measure the tokens, then cut them</h2>
+            <div class="prose">
+              <p>Cost work started with a measurement, not a guess. One question, traced end to end, used about 16,000 input tokens, and most of that was schema. That number set the order of the work.</p>
+            </div>
+            <ol class="steps" aria-label="Optimisation process">
+              <li><span><b>Measure token consumption</b> per call, per question</span><span class="status status--impl">Implemented</span></li>
+              <li><span><b>Find oversized context</b>: the full schema in every prompt</span><span class="status status--impl">Implemented</span></li>
+              <li><span><b>Find repeated instructions</b> sent with every call</span><span class="status status--impl">Implemented</span></li>
+              <li><span><b>Separate stable from dynamic</b> prompt content</span><span class="status status--impl">Implemented</span></li>
+              <li><span><b>Retrieve relevant schema</b> instead of sending all of it</span><span class="status status--impl">Implemented</span></li>
+              <li><span><b>Cache the stable prefix</b> so repeated instructions are billed at the cached rate</span><span class="status status--impl">Implemented</span></li>
+              <li><span><b>Avoid unnecessary model calls</b>: one fixed pipeline, no open-ended loop</span><span class="status status--impl">Implemented</span></li>
+              <li><span><b>Answer greetings and empty results in code</b></span><span class="status status--impl">Implemented</span></li>
+              <li><span><b>Track input, output and cached tokens</b> for every answer</span><span class="status status--impl">Implemented</span></li>
+              <li><span><b>Track cost</b> per answer</span><span class="status status--impl">Implemented</span></li>
+              <li><span><b>Track execution duration</b>, logged with the cost and the answer</span><span class="status status--impl">Implemented</span></li>
+            </ol>
+
+            <div class="compare">
+              <div>
+                <span class="label">Before</span>
+                <ul class="ticks">
+                  <li>Full schema in every prompt (~58K characters)</li>
+                  <li>About 16K input tokens for one audited question</li>
+                  <li>Model called for greetings and empty results</li>
+                  <li>No per-question token or cost record</li>
+                </ul>
+              </div>
+              <div>
+                <span class="label">After</span>
+                <ul class="ticks">
+                  <li>Retrieved tables plus on-demand lookups (~33K characters, −43%)</li>
+                  <li>Stable instructions cached; per-request content kept out of the prefix</li>
+                  <li>Those cases answered without a model call</li>
+                  <li>Input, output and cached tokens, model, call count and cost stored per answer</li>
+                </ul>
+              </div>
+            </div>
+            <p class="callout"><span class="label">Caching is not compression</span>Prompt caching lowers the <em>price</em> of repeated prompt content. It does not reduce the number of input tokens. The 43% reduction comes from retrieval alone. The audit records cached tokens separately so the two effects are never mixed up.</p>
+
+            <h3>Model invocations per question</h3>
+            <div class="prose"><p>The number of model invocations depends on the question. Each tool round trip adds one analyst turn.</p></div>
+            <div class="table-wrap">
+              <table class="data-table data-table--stack">
+                <thead><tr><th scope="col">Situation</th><th scope="col">Model invocations</th><th scope="col">Why</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Greeting or small talk</th><td>0</td><td>Answered by code</td></tr>
+                  <tr><th scope="row">Query returns no rows</th><td>1</td><td>Analyst only. "Nothing found for this period" needs no explainer.</td></tr>
+                  <tr><th scope="row">Question can't be answered</th><td>1</td><td>The analyst returns a clarifying question. No SQL runs.</td></tr>
+                  <tr><th scope="row">Query refused or fails</th><td>+1</td><td>One repair try: the analyst gets the error and writes a corrected query, then the normal path continues</td></tr>
+                  <tr><th scope="row">Typical question</th><td>2</td><td>Analyst, then explainer</td></tr>
+                  <tr><th scope="row">Needs more schema</th><td>2 + 1 per tool round trip</td><td>Each lookup is another analyst turn. Retrieval keeps this rare.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="prose mt-5">
+              <p><strong>Database load</strong> is controlled separately from model cost. Rate limits bound the number of queries, the row cap bounds what comes back, and the read-only account bounds what a query can do. Because the explainer only sees capped rows, the row cap also bounds the explainer's token cost.</p>
+            </div>
+          </section>
+
+          <!-- 09 ================================================================ -->
+          <section class="cs-section" id="reliability" aria-labelledby="h-rel">
+            <span class="cs-section__no">09 — Reliability &amp; audit</span>
+            <h2 id="h-rel">Knowing when not to answer, and proving what was answered</h2>
+
+            <span class="label kicker">Unsupported and ambiguous questions</span>
+            <h3>Ask, don't invent <span class="status status--impl">Implemented</span></h3>
+            <div class="prose">
+              <p>Some questions can't be answered reliably. The question may be ambiguous. The metric may not be defined anywhere. A needed relationship may be unknown. The database may not hold the data at all, or the question may fall outside what the assistant is for. The worst outcome is a confident query that answers a different question.</p>
+              <p>When the retrieved context doesn't support an answer, the analyst returns a clarifying question instead of SQL. Before giving up, it is told to search the business knowledge. The clarifying question goes back to the user as an ordinary message, after one model call, with no SQL run. A test covers this path.</p>
+            </div>
+            <ul class="dialogue" aria-label="Clarification examples">
+              <li class="q"><span class="label">User</span>Show me the performance.</li>
+              <li class="a"><span class="label">Assistant</span>Could you clarify whether you mean sales volume, completed orders, revenue, or another performance metric?</li>
+              <li class="q"><span class="label">User</span>Show me customer lifetime value.</li>
+              <li class="a"><span class="label">Assistant</span>I can't reliably calculate that with the business definitions I have. Could you specify the metric, or give a definition to use?</li>
+            </ul>
+            <div class="prose mt-5">
+              <p>This is a reliability feature and a usability feature at once: a good clarifying question is better than a wrong number. It will not catch every unsupported question. Validation and stored provenance are the backstop when it misses.</p>
+            </div>
+
+            <span class="label kicker">Failure handling</span>
+            <h3>Every failure has a defined outcome</h3>
+            <div class="table-wrap">
+              <table class="data-table data-table--stack">
+                <thead><tr><th scope="col">Situation</th><th scope="col">System</th><th scope="col">User sees</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Validator or database refuses the SQL</th><td>One repair try with the error. If that fails too, nothing more runs and the reason is logged.</td><td>A plain message, never the SQL or the rule</td></tr>
+                  <tr><th scope="row">Database error</th><td>Full error logged</td><td>A generic message. No table or column names.</td></tr>
+                  <tr><th scope="row">Empty result</th><td>No explainer call</td><td>A direct "nothing found" answer for the period</td></tr>
+                  <tr><th scope="row">Rate limit reached</th><td>Refused before any model or database call</td><td>A try-again response</td></tr>
+                  <tr><th scope="row">Another user's conversation id</th><td>Treated as missing</td><td>"Not found", never someone else's chat</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <span class="label kicker">Audit and observability</span>
+            <h3>Every answer is traceable</h3>
+            <div class="prose">
+              <p>A model response on its own is not enough to run an AI feature in production. When a number looks wrong, someone has to be able to see the SQL it came from. When cost rises, someone has to see which questions caused it. So every answer is stored with the evidence behind it.</p>
+            </div>
+            <div class="code">
+              <div class="code__bar"><span class="label">answer + audit record</span><span class="label label--copper">Synthetic values · field names illustrative</span></div>
+<pre><code>{
+  <span class="s">"question"</span>:    <span class="s">"How many completed orders did we receive last month by region?"</span>,
+  <span class="s">"sql"</span>:         <span class="s">"SELECT r.name AS region, COUNT(*) … LIMIT 15"</span>,
+  <span class="s">"period"</span>:      { <span class="s">"from"</span>: <span class="s">"2026-11-01"</span>, <span class="s">"to"</span>: <span class="s">"2026-11-30"</span> },
+  <span class="s">"tables"</span>:      [<span class="s">"orders"</span>, <span class="s">"regions"</span>],
+  <span class="s">"row_count"</span>:   6,
+  <span class="s">"provider"</span>:    <span class="s">"…"</span>,  <span class="s">"model"</span>: <span class="s">"…"</span>,
+  <span class="s">"model_calls"</span>: 2,
+  <span class="s">"tokens"</span>:      { <span class="s">"input"</span>: …, <span class="s">"output"</span>: …, <span class="s">"cached"</span>: … },
+  <span class="s">"cost"</span>:        …,
+  <span class="s">"duration_ms"</span>: …,
+  <span class="s">"error"</span>:       <span class="k">null</span>
+}</code></pre>
+            </div>
+            <div class="table-wrap mt-6">
+              <table class="data-table data-table--stack">
+                <thead><tr><th scope="col">Record</th><th scope="col">Used for</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Question, SQL, period, tables, row count</th><td>Provenance: checking a surprising number, and answering follow-ups</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><th scope="row">Provider, model, model invocations, tokens (incl. cached), cost</th><td>Cost per answer, before-and-after comparisons, model choice</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><th scope="row">Trace of one question: retrieval choices and each model step, without running SQL</th><td>Debugging retrieval and prompts</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><th scope="row">What retrieval chose, and total duration</th><td>Spotting a wrong table choice, and slow questions</td><td><span class="status status--impl">Implemented</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 10 ================================================================ -->
+          <section class="cs-section" id="testing" aria-labelledby="h-test">
+            <span class="cs-section__no">10 — Testing &amp; evaluation</span>
+            <h2 id="h-test">Fast tests that never call a model, and evaluation that does on purpose</h2>
+            <div class="prose">
+              <p>An LLM application needs two kinds of checking. Deterministic code (retrieval, dates, validation, permissions) gets ordinary automated tests that are fast, free and repeatable. Model behaviour gets evaluation: real calls against a fixed set of questions, scored and compared across changes.</p>
+            </div>
+            <div class="table-wrap mt-5">
+              <table class="data-table data-table--stack">
+                <caption class="label">Fig. 8 — Test and evaluation layers in the system today</caption>
+                <thead><tr><th scope="col">Layer</th><th scope="col">What it protects</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Unit and feature tests, mocked model provider, in-memory database</th><td>Pipeline logic, without network calls or token spend</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><th scope="row">Prompt guard tests</th><td>Only retrieved schema and exact dates reach the model. Nothing per-request enters the cached prefix.</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><th scope="row">Retrieval regression tests</th><td>Every question that once picked the wrong tables becomes a permanent test</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><th scope="row">Golden-question evaluation harness</th><td>Runs a fixed question set through the real model, scored, with a hard spending cap</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><th scope="row">SQL validation cases</th><td>Read queries pass. Writes (including after <code>WITH</code>), stacked statements and clock functions are refused. Comments cannot swallow the added LIMIT.</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><th scope="row">Auth and isolation cases</th><td>Sign-in, a refused password, chat without a token, logout, and another user's conversation</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><th scope="row">Date-resolution and memory cases</th><td>Date phrases to exact ranges, follow-ups resolved from the previous turn, a returning user told what today is</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><th scope="row">Empty, failing and oversized results</th><td>An empty result skips the explainer. A failing query is repaired once. LIMIT is added or capped. Only the first rows reach the explainer.</td><td><span class="status status--impl">Implemented</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="callout"><span class="label">Next <span class="status status--planned">Planned</span></span>The evaluation harness has been run on seeded data. Next it runs on real data, and becomes a release gate: every model, prompt or rule change compared on pass rate and cost before it ships.</p>
+          </section>
+
+          <!-- 11 ================================================================ -->
+          <section class="cs-section" id="decisions" aria-labelledby="h-decisions">
+            <span class="cs-section__no">11 — Decisions &amp; trade-offs</span>
+            <h2 id="h-decisions">Decisions, with their reasons</h2>
+
+            <div class="adr">
+              <div class="adr__head"><span class="label">D1</span><h3>Safety lives in the database account, not the prompt</h3></div>
+              <div class="adr__body">
+                <div><span class="label">Context</span>Prompt instructions can be ignored, or steered around by text in a question.</div>
+                <div><span class="label">Decision</span>Run model SQL through one code path only, on a separate account with SELECT on approved tables only.</div>
+                <div><span class="label">Consequence</span>Even a completely wrong query cannot write. One exclusion list drives both what the model sees and what the account can read.</div>
+              </div>
+            </div>
+            <div class="adr">
+              <div class="adr__head"><span class="label">D2</span><h3>Retrieve the schema instead of sending all of it</h3></div>
+              <div class="adr__body">
+                <div><span class="label">Context</span>The full schema was the largest part of about 16K input tokens per question.</div>
+                <div><span class="label">Decision</span>Select relevant tables up front. Let the model fetch more detail through a metadata-only tool.</div>
+                <div><span class="label">Consequence</span>The initial schema prompt went from 58K to 33K characters (−43%). The prompt is smaller, but no knowledge was removed: everything else is still reachable through the tool.</div>
+              </div>
+            </div>
+            <div class="adr">
+              <div class="adr__head"><span class="label">D3</span><h3>Keyword, synonym and rule retrieval before vectors</h3></div>
+              <div class="adr__body">
+                <div><span class="label">Context</span>A finite, structured schema whose meaning lives in business vocabulary.</div>
+                <div><span class="label">Decision</span>Deterministic retrieval over reviewed metadata, with regression tests.</div>
+                <div><span class="label">Consequence</span>Explainable and testable, with no new infrastructure. Unusual phrasing relies on the tool or a new synonym.</div>
+              </div>
+            </div>
+            <div class="adr">
+              <div class="adr__head"><span class="label">D4</span><h3>Two fixed model responsibilities instead of an open agent loop</h3></div>
+              <div class="adr__body">
+                <div><span class="label">Context</span>Open-ended loops make cost, latency and behaviour hard to predict.</div>
+                <div><span class="label">Decision</span>A fixed pipeline: the analyst, which may take extra turns for schema lookups, then the explainer. Code decides every step between them.</div>
+                <div><span class="label">Consequence</span>Predictable cost and easy tracing, at the price of flexibility on unusual questions.</div>
+              </div>
+            </div>
+            <div class="adr">
+              <div class="adr__head"><span class="label">D5</span><h3>Dates are resolved in code</h3></div>
+              <div class="adr__body">
+                <div><span class="label">Context</span>Models guess at "today". The business stores local times on a database server that runs in UTC.</div>
+                <div><span class="label">Decision</span>Resolve relative dates to exact ranges in the application. Refuse database clock functions in model SQL.</div>
+                <div><span class="label">Consequence</span>Periods are exact and repeatable, and they are stored with every answer for follow-ups.</div>
+              </div>
+            </div>
+            <div class="adr">
+              <div class="adr__head"><span class="label">D6</span><h3>Stable instructions, dynamic context after them</h3></div>
+              <div class="adr__body">
+                <div><span class="label">Context</span>Prompt caching only pays off when the prefix is identical between calls.</div>
+                <div><span class="label">Decision</span>Keep everything that changes per request out of the system instructions. A test enforces this.</div>
+                <div><span class="label">Consequence</span>Repeated instructions are billed at the cached rate. The audit shows cached tokens separately.</div>
+              </div>
+            </div>
+
+            <h3>Trade-offs</h3>
+            <div class="table-wrap">
+              <table class="data-table data-table--stack">
+                <thead><tr><th scope="col">Choice</th><th scope="col">Gain</th><th scope="col">Cost</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Hand-reviewed schema knowledge</th><td>Accurate meaning, explainable retrieval</td><td>Needs upkeep. New columns stay hidden until someone describes them.</td></tr>
+                  <tr><th scope="row">Deterministic retrieval</th><td>Testable, no vector infrastructure</td><td>Misses phrasing no synonym covers</td></tr>
+                  <tr><th scope="row">On-demand tool lookups</th><td>Smaller prompts</td><td>Sometimes an extra model round trip</td></tr>
+                  <tr><th scope="row">Two fixed model responsibilities</th><td>Predictable cost and behaviour</td><td>Less flexible than an agent loop</td></tr>
+                  <tr><th scope="row">Strict validation</th><td>No unsafe query reaches the database</td><td>Some valid but unusual queries are refused</td></tr>
+                  <tr><th scope="row">Capping rows rather than refusing</th><td>Helpful "top N" answers</td><td>The user may not realise a long list was cut</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 12 ================================================================ -->
+          <section class="cs-section" id="results" aria-labelledby="h-results">
+            <span class="cs-section__no">12 — Results</span>
+            <h2 id="h-results">Verified results</h2>
+            <ul class="figures" aria-label="Results">
+              <li><span class="figures__n">−43<span class="u">%</span></span><span class="figures__d">schema prompt size, 58K → 33K characters</span></li>
+              <li><span class="figures__n">~16<span class="u">K</span></span><span class="figures__d">input tokens for one audited question, the baseline</span></li>
+              <li><span class="figures__n">0</span><span class="figures__d">paths for model output to write to business data</span></li>
+            </ul>
+            <div class="prose">
+              <p>Every analytical answer that runs SQL is stored with its SQL, period, tables, tokens and cost. Greetings, clarifications and empty results don't generate SQL, so they have none to store. Managers ask questions directly instead of queuing them for a developer. Usage figures are covered by the client's NDA and are not published.</p>
+            </div>
+          </section>
+
+          <!-- 13 ================================================================ -->
+          <section class="cs-section" id="lessons" aria-labelledby="h-lessons">
+            <span class="cs-section__no">13 — Lessons learned</span>
+            <h2 id="h-lessons">What I'd tell the next person</h2>
+            <div class="prose">
+              <ul class="ticks">
+                <li><strong>The model is the easy part.</strong> Most of the work, and most of the value, is in the context it gets and the constraints around it.</li>
+                <li><strong>Retrieval quality is an engineering problem.</strong> When an answer is wrong, suspect the context first: the wrong tables, or a missing rule. The fix is usually knowledge and a test, not a bigger model.</li>
+                <li><strong>Trace before you tune.</strong> One end-to-end token trace changed the order of the roadmap.</li>
+                <li><strong>Anything deterministic belongs in code.</strong> Dates, limits and permissions are cheaper, faster and more reliable there.</li>
+                <li><strong>Treat model output like user input.</strong> Validate it, scope it, cap it, and give it only the permissions you'd give a stranger.</li>
+                <li><strong>Make every answer explainable.</strong> Storing the SQL and period with each answer builds trust, and it is also what makes follow-up questions work.</li>
+              </ul>
+            </div>
+          </section>
+        </article>
+      </div>
+    </div>
+
+    <div class="cs-next">
+      <div class="container">
+        <span class="label">Next</span><br>
+        <a href="../index.html#projects">Back to selected work <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="label">© 2026 Mehedi Hasan</span>
+      <span class="label">Anonymised case study · schema, examples and code are illustrative</span>
+    </div>
+  </footer>
+</body>
+</html>

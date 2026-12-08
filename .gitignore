@@ -1,0 +1,11 @@
+# Private working notes — keep out of the public repo
+REVIEW.md
+OPUS-FIX-PROMPT.md
+
+# Local tooling
+.playwright-mcp/
+.DS_Store
+
+# PDFs stay private, except the public résumé (no phone number)
+*.pdf
+!assets/Mehedi-Hasan-Resume.pdf
