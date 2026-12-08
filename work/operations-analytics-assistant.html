@@ -134,6 +134,8 @@
             <div class="prose"><p>I designed and built the whole system: API, retrieval, tools, guardrails, audit and tests. Then I audited my own first version and reworked it. The cards below are that second pass.</p></div>
             <ul class="contrib">
               <li><h4>Audited the first version end to end</h4><p>Traced one question end to end through every prompt and model call: about 16,000 input tokens, most of it schema.</p><p class="why"><b>Why</b>That turned opinions into a measured list of fixes, ranked by safety, then correctness, then cost.</p></li>
+              <li><h4>Verified the schema knowledge against real data</h4><p>Checked every description against the database and the source application. Found and fixed a wrong status code, a wrong relationship, missing and non-existent columns, and an internal-account ID list stored as one quoted string, so every "exclude internal accounts" filter matched only the first ID.</p><p class="why"><b>Why</b>Most wrong answers came from wrong knowledge about the data, not from the model.</p></li>
+              <li><h4>Ran a second, adversarial hardening pass</h4><p>Reviewed my own code as an attacker would, then shipped 17 focused fixes: comment smuggling, writes hidden in a <code>WITH</code>, an <code>OFFSET</code> that bypassed the row cap, quoted system schemas, clock functions, date edge cases, a grant leak through a foreign key, and audit gaps.</p><p class="why"><b>Why</b>The first version passed its tests. A deliberate attack on it still found real issues.</p></li>
               <li><h4>Designed and built schema retrieval</h4><p>Replaced the full-schema prompt with retrieved tables plus on-demand lookups. Schema prompt went from 58K to 33K characters (−43%).</p><p class="why"><b>Why</b>A smaller, focused context is cheaper, and the model has fewer irrelevant tables to get wrong.</p></li>
               <li><h4>Built controlled tool calling</h4><p>Two read-only knowledge tools: the model asks for a table's columns, joins and rules, or searches the business rules, when it needs them. They return reviewed metadata only.</p><p class="why"><b>Why</b>The model gets more context only when it needs it, and no tool can reach business data.</p></li>
               <li><h4>Hardened SQL validation and database safety</h4><p>Text and regex checks followed by a SQL parser, a row cap of 50 or fewer, a query timeout, column-level grants, sanitised errors and rate limiting.</p><p class="why"><b>Why</b>Safety is enforced by code and database permissions, not by how the prompt is worded.</p></li>
@@ -160,7 +162,8 @@
                   <li>No model call for greetings or empty results</li>
                   <li>Text checks, then a SQL parser. A row cap of 50 or fewer, a query timeout, column-level grants, one repair try.</li>
                   <li>Conversation memory with older-turn summaries, and clarifying questions</li>
-                  <li>Tests against a mocked provider, plus a golden-question evaluation harness. Deployed on AWS EC2 and RDS.</li>
+                  <li>Hardening pass: 17 focused fixes. Schema-drift check with a nightly sync.</li>
+                  <li>79 test methods (about 200 cases) against a mocked provider, plus a golden-question evaluation harness. Deployed on AWS EC2 and RDS.</li>
                 </ul>
               </div>
               <div>
@@ -304,9 +307,11 @@
                 <li><strong>Testable.</strong> A wrong pick becomes a permanent regression test, fixed by adding a synonym or rule.</li>
                 <li><strong>No new infrastructure.</strong> No embedding pipeline or vector store to run, pay for or keep in sync.</li>
               </ul>
+              <p><strong>How it scores.</strong> Phrase, title and body matches carry different weights, and rare words count more than common ones (IDF), so a word that appears in five rules decides nothing. Synonyms count a little less than direct matches. Rules are cards of their own and pull in the tables they name, so "storage income" brings the right tables even though no table is called that.</p>
               <p><strong>Its limit:</strong> phrasing that no synonym covers can miss a table. The knowledge tools are the second chance: the search tool runs the same keyword retrieval on the model's own English rewording of the question. A new synonym and a test is the permanent fix.</p>
             </div>
             <p class="callout"><span class="label">Possible next step <span class="status status--planned">Planned</span></span>Hybrid retrieval: embeddings over the same reviewed descriptions as a recall layer, with keyword and rule matching kept as the precision layer. It would be adopted only if it beats the current retriever on the golden-question set. Not implemented.</p>
+            <p class="callout"><span class="label">Keeping the knowledge honest <span class="status status--impl">Implemented</span></span>The source application keeps changing. A check command fails when a described table or column no longer exists. A nightly sync reads the live structure (no data, no model), keeps every human description, and adds new tables and columns <strong>hidden until a person reviews them</strong>, so the model never sees an undescribed column. It exits non-zero while anything awaits review, so it doubles as an alert.</p>
           </section>
 
           <!-- 04 ================================================================ -->
@@ -443,9 +448,9 @@
                   <tr><td class="num">04</td><th scope="row">Single read-only statement</th><td>SQL validator, layer 1 (text checks)</td><td>Stacked queries, writes and schema changes (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>DROP</code>…), including after a <code>WITH</code></td><td><span class="status status--impl">Implemented</span></td></tr>
                   <tr><td class="num">05</td><th scope="row">Parsed statement check</th><td>SQL validator, layer 2 (SQL parser)</td><td>Unusual syntax that pattern matching can miss. The query is parsed into a syntax tree before it reaches the database.</td><td><span class="status status--impl">Implemented</span></td></tr>
                   <tr><td class="num">06</td><th scope="row">No system schemas, sleep or lock functions, file writes or locking reads</th><td>SQL validator, layer 1</td><td>Reading MySQL's own catalog, tying up the server, or making the main application's writes wait</td><td><span class="status status--impl">Implemented</span></td></tr>
-                  <tr><td class="num">07</td><th scope="row">No database clock functions</th><td>SQL validator, layer 1</td><td>Wrong periods from the server's clock instead of resolved local dates</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">07</td><th scope="row">No database clock functions</th><td>SQL validator, layer 1</td><td>Wrong periods: the database server runs on UTC while the data holds local times, so <code>CURDATE()</code> can be the wrong business day. Dates come from the resolver instead.</td><td><span class="status status--impl">Implemented</span></td></tr>
                   <tr><td class="num">08</td><th scope="row">Row limit on every query</th><td>SQL validator</td><td>Large result sets, memory pressure in the API, oversized explainer prompts. Not expensive scans.</td><td><span class="status status--impl">Implemented</span></td></tr>
-                  <tr><td class="num">09</td><th scope="row">Execution time limit</th><td>MySQL session (<code>max_execution_time</code>)</td><td>Long-running scans that a row limit alone doesn't prevent</td><td><span class="status status--impl">Implemented</span></td></tr>
+                  <tr><td class="num">09</td><th scope="row">Execution time limit and read-only session</th><td>MySQL session (<code>max_execution_time</code>, <code>READ ONLY</code> transaction)</td><td>Long-running scans that a row limit alone doesn't prevent, and any write, even from a privileged account</td><td><span class="status status--impl">Implemented</span></td></tr>
                   <tr><td class="num">10</td><th scope="row">Allowed tables and columns only</th><td>MySQL grants, column by column</td><td>Out-of-scope reads, even when the model guesses a hidden name. The refusal becomes the error for one repair try.</td><td><span class="status status--impl">Implemented</span></td></tr>
                   <tr><td class="num">11</td><th scope="row">Separate SELECT-only account</th><td>MySQL grants</td><td>Any write, even if every check above failed</td><td><span class="status status--impl">Implemented</span></td></tr>
                   <tr><td class="num">12</td><th scope="row">Sanitised errors</th><td>Exception handling</td><td>Schema or query details leaking through database error text</td><td><span class="status status--impl">Implemented</span></td></tr>
@@ -461,6 +466,12 @@
               <li><h4>Application memory: what the API holds</h4><p>Because the row limit is part of the query, the API never loads an unbounded result into memory, and the explainer's prompt stays small.</p></li>
               <li><h4>Read-only account: what it can do at all</h4><p>The real boundary. Even if the validator had a bug, the database would refuse a write. It is generated from the same exclusion list as the schema knowledge.</p></li>
             </ul>
+
+            <h3>One exclusion list, two enforcers</h3>
+            <div class="prose">
+              <p>A single configuration list names the excluded tables and hidden columns. The schema knowledge drops them from everything the model sees, and a command generates the read-only account's <code>GRANT</code> statements from the same list, column by column for tables that hold personal data. Maintained separately, the prompt and the grants would drift apart. With one list, the model is never told a personal-data column exists, and the database refuses it if the model asks anyway. The hardening pass closed one gap here: a table that could be granted indirectly through another table's foreign key.</p>
+              <p>I verified the layers against a copy of the database: aggregate queries succeed, while a hidden column, an excluded table or an <code>UPDATE</code> is refused by the database itself.</p>
+            </div>
 
             <h3>Row limits and database load</h3>
             <div class="prose">
@@ -484,7 +495,7 @@ run     on the SELECT-only account, with a statement timeout
 on refusal or database error → one repair try with the error, then a generic message</code></pre>
             </div>
             <div class="prose mt-5">
-              <p><strong>Layered, on purpose.</strong> The text checks are fast and easy to test, and they reject the obvious cases first. The SQL parser then checks the structure of the statement, which pattern matching alone can miss. Behind both sits the database account: SELECT only, column-level grants and a query timeout. It holds even if both application checks miss something.</p>
+              <p><strong>Layered, on purpose.</strong> The text checks are fast and easy to test, and they reject the obvious cases first. The SQL parser then checks the structure of the statement, which pattern matching alone can miss. Behind both sits the database: a SELECT-only account, column-level grants, a query timeout and a READ ONLY session. It holds even if both application checks miss something.</p>
             </div>
           </section>
 
@@ -607,6 +618,15 @@ on refusal or database error → one repair try with the error, then a generic m
               </div>
             </div>
             <p class="callout"><span class="label">Caching is not compression</span>Prompt caching lowers the <em>price</em> of repeated prompt content. It does not reduce the number of input tokens. The 43% reduction comes from retrieval alone. The audit records cached tokens separately so the two effects are never mixed up.</p>
+            <h3>What measurement found next</h3>
+            <div class="prose">
+              <p>Once retrieval shrank the input, input was no longer the main cost. On the model I measured, <strong>reasoning tokens were about 80% of the per-question cost</strong>: over a thousand tokens of thinking to produce a short JSON answer, billed at the output rate. In that small sample, a question cost about one to two cents. Prompt compression alone would never have shown this. Three changes followed:</p>
+              <ul class="ticks">
+                <li><strong>Reasoning effort is configurable per step</strong>, and measured per model. On one lite model, a "low" setting <em>raised</em> output, because its default was lower still.</li>
+                <li><strong>A cheaper model writes the explanation.</strong> Summarising capped rows needs far less capability than writing SQL.</li>
+                <li><strong>Cost is priced per call by the model that actually answered</strong>, so it stays correct after a provider failover. An unknown price is stored as null, never 0, so a gap is visible.</li>
+              </ul>
+            </div>
 
             <h3>Model invocations per question</h3>
             <div class="prose"><p>The number of model invocations depends on the question. Each tool round trip adds one analyst turn.</p></div>
@@ -704,6 +724,7 @@ on refusal or database error → one repair try with the error, then a generic m
             <h2 id="h-test">Fast tests that never call a model, and evaluation that does on purpose</h2>
             <div class="prose">
               <p>An LLM application needs two kinds of checking. Deterministic code (retrieval, dates, validation, permissions) gets ordinary automated tests that are fast, free and repeatable. Model behaviour gets evaluation: real calls against a fixed set of questions, scored and compared across changes.</p>
+              <p>The suite has 79 test methods (about 200 cases with data providers) and never calls a provider. Each test runs the migrations on a fresh in-memory database. The test configuration forces this, because container environment variables could otherwise point the suite at a real development database. The golden set is scored on <strong>results, not SQL text</strong>: the expected rows have to appear in the answer, within a small rounding tolerance.</p>
             </div>
             <div class="table-wrap mt-5">
               <table class="data-table data-table--stack">
@@ -814,10 +835,12 @@ on refusal or database error → one repair try with the error, then a generic m
             <h2 id="h-lessons">What I'd tell the next person</h2>
             <div class="prose">
               <ul class="ticks">
+                <li><strong>Text-to-SQL is a data-meaning problem.</strong> A query can run cleanly and still return a wrong number. Verifying business rules against real data paid off more than any prompt change.</li>
                 <li><strong>The model is the easy part.</strong> Most of the work, and most of the value, is in the context it gets and the constraints around it.</li>
                 <li><strong>Retrieval quality is an engineering problem.</strong> When an answer is wrong, suspect the context first: the wrong tables, or a missing rule. The fix is usually knowledge and a test, not a bigger model.</li>
                 <li><strong>Trace before you tune.</strong> One end-to-end token trace changed the order of the roadmap.</li>
                 <li><strong>Anything deterministic belongs in code.</strong> Dates, limits and permissions are cheaper, faster and more reliable there.</li>
+                <li><strong>Hardening is a second, adversarial reading.</strong> Code that passes its tests can still be bypassed. Attack your own first version on purpose.</li>
                 <li><strong>Treat model output like user input.</strong> Validate it, scope it, cap it, and give it only the permissions you'd give a stranger.</li>
                 <li><strong>Make every answer explainable.</strong> Storing the SQL and period with each answer builds trust, and it is also what makes follow-up questions work.</li>
               </ul>
