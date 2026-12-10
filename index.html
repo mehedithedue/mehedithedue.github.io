@@ -228,8 +228,8 @@
             <div class="feature__decisions">
               <h4>Engineering decisions</h4>
               <ul class="ticks">
-                <li><strong>Enforce safety in the database, not the prompt.</strong> The model only proposes SQL; the application checks it (text checks, then a SQL parser) and runs it on a SELECT-only account with a row cap and a query timeout.</li>
-                <li><strong>Send only the schema a question needs.</strong> Retrieval picks the relevant tables and rules; read-only knowledge tools fetch more on demand. No tool can run SQL.</li>
+                <li><strong>Enforce safety and role boundaries in code and the database, not the prompt.</strong> The model only proposes SQL; the application checks it (text checks, SQL AST parser and a role-based permission gate synced with production roles) and runs it on tier-scoped SELECT-only accounts with a row cap and a query timeout.</li>
+                <li><strong>Send only the schema a user's role can see.</strong> Retrieval filters by role permissions before picking tables and rules; role-scoped knowledge tools fetch more on demand. No tool can run SQL.</li>
                 <li><strong>Keep deterministic work out of the model.</strong> Relative dates ("last month") are resolved in code, in the business time zone.</li>
                 <li><strong>Make every answer auditable.</strong> Each answer is stored with its SQL, period, tables and row count, and its tokens and cost.</li>
                 <li><strong>Don't call a model when you don't need one.</strong> Greetings and empty results are answered without one.</li>
@@ -412,7 +412,7 @@
               <span class="role__org">Online vehicle-auction company <span class="role__note">· named on my résumé</span></span>
               <p class="role__summary">Lead developer of the AI analytics assistant featured above. Managers ask business questions in plain English and get answers from a 50+ table MySQL database.</p>
               <ul class="ticks">
-                <li>Designed and built the system end to end: Laravel API, schema retrieval, tool calling, guarded Text-to-SQL, audit.</li>
+                <li>Designed and built the system end to end: Laravel API, schema retrieval, tool calling, role-based access gates, guarded Text-to-SQL, audit.</li>
                 <li>Cut the schema prompt 43% after measuring ~16K input tokens per question. Added prompt caching and per-answer cost tracking.</li>
                 <li>Deployed on AWS EC2 and RDS, with tests that run against a mocked model provider.</li>
               </ul>
